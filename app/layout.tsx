@@ -3,6 +3,7 @@ import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { StoreChrome } from "@/components/layout/StoreChrome";
 import { BRAND } from "@/lib/constants";
 import "./globals.css";
 
@@ -62,7 +63,7 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             <SmoothScrollProvider>
-              {children}
+              <StoreChrome>{children}</StoreChrome>
               <Toaster
                 position="bottom-right"
                 toastOptions={{
