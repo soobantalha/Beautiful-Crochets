@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Package, Search, X } from "lucide-react";
+import { Check, MessageCircle, Package, Search, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/providers/AuthProvider";
 import type { Order, OrderStatus, PaymentStatus } from "@/types";
@@ -19,10 +19,11 @@ export default function AdminOrdersPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
-  const [editStatus, setEditStatus] = useState<OrderStatus>("pending");
+  const [editStatus, setEditStatus] = useState<OrderStatus>("in_review");
   const [editPaymentStatus, setEditPaymentStatus] =
     useState<PaymentStatus>("pending");
   const [trackingNumber, setTrackingNumber] = useState("");
+  const [declineReason, setDeclineReason] = useState("");
   const [adminNotes, setAdminNotes] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -51,7 +52,51 @@ export default function AdminOrdersPage() {
     setEditStatus(order.status);
     setEditPaymentStatus(order.paymentStatus);
     setTrackingNumber(order.trackingNumber || "");
+    setDeclineReason(order.declineReason || "");
     setAdminNotes(order.adminNotes || "");
+  };
+
+  const quickDecision = async (
+    order: Order,
+    status: "accepted" | "declined"
+  ) => {
+    let reason = "";
+    if (status === "declined") {
+      const input = window.prompt(
+        `Reason for declining ${order.orderNumber} (optional):`,
+        ""
+      );
+      if (input === null) return;
+      reason = input;
+    }
+
+    try {
+      const token = await getIdToken();
+      const res = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          orderId: order.id,
+          status,
+          declineReason: reason,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed");
+
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === order.id ? { ...o, status, declineReason: reason } : o
+        )
+      );
+      toast.success(
+        status === "accepted" ? "Order accepted!" : "Order declined."
+      );
+    } catch {
+      toast.error("Could not update order");
+    }
   };
 
   const handleSaveOrder = async (e: React.FormEvent) => {
@@ -71,6 +116,7 @@ export default function AdminOrdersPage() {
           status: editStatus,
           paymentStatus: editPaymentStatus,
           trackingNumber,
+          declineReason,
           adminNotes,
         }),
       });
@@ -84,13 +130,14 @@ export default function AdminOrdersPage() {
                 status: editStatus,
                 paymentStatus: editPaymentStatus,
                 trackingNumber,
+                declineReason,
                 adminNotes,
               }
             : o
         )
       );
       setSelectedOrder(null);
-      toast.success("Order updated.");
+      toast.success("Order updated & synced.");
     } catch {
       toast.error("Could not update order");
     } finally {
@@ -102,7 +149,7 @@ export default function AdminOrdersPage() {
     if (statusFilter !== "all" && o.status !== statusFilter) return false;
     const q = search.toLowerCase();
     if (!q) return true;
-    return `${o.orderNumber} ${o.shippingAddress?.fullName} ${o.userEmail}`
+    return `${o.orderNumber} ${o.shippingAddress?.fullName} ${o.shippingAddress?.phone} ${o.userEmail}`
       .toLowerCase()
       .includes(q);
   });
@@ -111,16 +158,16 @@ export default function AdminOrdersPage() {
     <div className="space-y-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--primary)]">
-          Fulfillment
+          Order Review & Fulfillment
         </p>
         <h1 className="font-display text-3xl font-medium">Orders</h1>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-4">
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full sm:w-80">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--muted)]" />
           <Input
-            placeholder="Order #, patron name, email..."
+            placeholder="Order #, patron name, phone, email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-10"
@@ -133,11 +180,12 @@ export default function AdminOrdersPage() {
           className="h-10 rounded-full border border-[var(--border-warm)] bg-[var(--bg)] px-4 text-xs font-medium"
         >
           <option value="all">All Statuses</option>
-          <option value="pending">Pending</option>
-          <option value="paid">Paid</option>
-          <option value="processing">Crafting</option>
+          <option value="in_review">In Review</option>
+          <option value="accepted">Accepted</option>
+          <option value="processing">Crafting / Processing</option>
           <option value="shipped">Shipped</option>
           <option value="delivered">Delivered</option>
+          <option value="declined">Declined</option>
           <option value="cancelled">Cancelled</option>
         </select>
       </div>
@@ -147,30 +195,33 @@ export default function AdminOrdersPage() {
           <thead className="border-b border-[var(--border-warm)] text-xs uppercase tracking-wider text-[var(--muted)]">
             <tr>
               <th className="p-4">Order</th>
-              <th className="p-4">Patron</th>
-              <th className="p-4">Payment</th>
+              <th className="p-4">Patron & WhatsApp</th>
               <th className="p-4">Status</th>
               <th className="p-4">Total</th>
-              <th className="p-4 text-right">Action</th>
+              <th className="p-4 text-right">Controls</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-warm)]">
             {loading ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-[var(--muted)]">
+                <td colSpan={5} className="p-8 text-center text-[var(--muted)]">
                   Loading orders...
                 </td>
               </tr>
             ) : filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-10 text-center text-[var(--muted)]">
+                <td colSpan={5} className="p-10 text-center text-[var(--muted)]">
                   No orders found.
                 </td>
               </tr>
             ) : (
               filtered.map((ord) => {
                 const meta =
-                  ORDER_STATUS_META[ord.status] || ORDER_STATUS_META.pending;
+                  ORDER_STATUS_META[ord.status] || ORDER_STATUS_META.in_review;
+                const waDigits = (ord.shippingAddress?.phone || "").replace(
+                  /\D/g,
+                  ""
+                );
                 return (
                   <tr key={ord.id} className="hover:bg-[var(--bg)]/40">
                     <td className="p-4">
@@ -184,12 +235,8 @@ export default function AdminOrdersPage() {
                         {ord.shippingAddress?.fullName}
                       </p>
                       <p className="text-xs text-[var(--muted)]">
-                        {ord.shippingAddress?.city},{" "}
-                        {ord.shippingAddress?.country}
+                        {ord.shippingAddress?.phone} · {ord.shippingAddress?.city}
                       </p>
-                    </td>
-                    <td className="p-4 text-xs uppercase">
-                      {ord.paymentMethod} · {ord.paymentStatus}
                     </td>
                     <td className="p-4">
                       <Badge className={meta.badgeClass}>{meta.label}</Badge>
@@ -198,13 +245,49 @@ export default function AdminOrdersPage() {
                       {formatPrice(ord.total)}
                     </td>
                     <td className="p-4 text-right">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => openOrder(ord)}
-                      >
-                        Inspect
-                      </Button>
+                      <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                        {ord.status === "in_review" && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              onClick={() => quickDecision(ord, "accepted")}
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              Accept
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => quickDecision(ord, "declined")}
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                              Decline
+                            </Button>
+                          </>
+                        )}
+                        {waDigits && (
+                          <Button asChild size="sm" variant="outline">
+                            <a
+                              href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                                `Hello ${ord.shippingAddress?.fullName}! Beautiful Crochets studio reaching out about order ${ord.orderNumber}.`
+                              )}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+                              WA
+                            </a>
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openOrder(ord)}
+                        >
+                          Manage
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -244,8 +327,8 @@ export default function AdminOrdersPage() {
                 {selectedOrder.shippingAddress.fullName}
               </p>
               <p className="text-xs text-[var(--muted)]">
-                {selectedOrder.shippingAddress.phone} ·{" "}
-                {selectedOrder.userEmail}
+                WhatsApp: <strong>{selectedOrder.shippingAddress.phone}</strong>{" "}
+                · {selectedOrder.userEmail}
               </p>
               <p className="text-xs text-[var(--muted)]">
                 {selectedOrder.shippingAddress.line1},{" "}
@@ -257,6 +340,23 @@ export default function AdminOrdersPage() {
                 <p className="pt-2 text-xs italic text-[var(--primary)]">
                   Client Note: “{selectedOrder.notes}”
                 </p>
+              )}
+              {selectedOrder.shippingAddress.phone && (
+                <Button asChild size="sm" variant="outline" className="mt-2">
+                  <a
+                    href={`https://wa.me/${selectedOrder.shippingAddress.phone.replace(
+                      /\D/g,
+                      ""
+                    )}?text=${encodeURIComponent(
+                      `Hello ${selectedOrder.shippingAddress.fullName}! Regarding your Beautiful Crochets order ${selectedOrder.orderNumber}:`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+                    Message Customer on WhatsApp
+                  </a>
+                </Button>
               )}
             </div>
 
@@ -283,7 +383,10 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            <form onSubmit={handleSaveOrder} className="space-y-4 border-t border-[var(--border-warm)] pt-5">
+            <form
+              onSubmit={handleSaveOrder}
+              className="space-y-4 border-t border-[var(--border-warm)] pt-5"
+            >
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <Label>Order Status</Label>
@@ -294,16 +397,17 @@ export default function AdminOrdersPage() {
                     }
                     className="flex h-11 w-full rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)] px-3 text-sm"
                   >
-                    <option value="pending">Pending</option>
-                    <option value="paid">Paid</option>
-                    <option value="processing">Crafting</option>
+                    <option value="in_review">In Review</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="processing">Crafting / Processing</option>
                     <option value="shipped">Shipped</option>
                     <option value="delivered">Delivered</option>
+                    <option value="declined">Declined</option>
                     <option value="cancelled">Cancelled</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Payment Status</Label>
+                  <Label>Payment Settlement</Label>
                   <select
                     value={editPaymentStatus}
                     onChange={(e) =>
@@ -312,19 +416,30 @@ export default function AdminOrdersPage() {
                     className="flex h-11 w-full rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)] px-3 text-sm"
                   >
                     <option value="pending">Pending</option>
-                    <option value="paid">Paid</option>
+                    <option value="paid">Settled / Paid</option>
                     <option value="failed">Failed</option>
                     <option value="refunded">Refunded</option>
                   </select>
                 </div>
               </div>
 
+              {(editStatus === "declined" || declineReason) && (
+                <div className="space-y-1.5">
+                  <Label>Decline Reason (Shown to Patron)</Label>
+                  <Input
+                    value={declineReason}
+                    onChange={(e) => setDeclineReason(e.target.value)}
+                    placeholder="e.g. Custom yarn shade out of stock until next week"
+                  />
+                </div>
+              )}
+
               <div className="space-y-1.5">
-                <Label>Tracking Number</Label>
+                <Label>Courier Tracking Number</Label>
                 <Input
                   value={trackingNumber}
                   onChange={(e) => setTrackingNumber(e.target.value)}
-                  placeholder="e.g. DHL-9384729"
+                  placeholder="e.g. TCS-9384729 / DHL-..."
                 />
               </div>
 
@@ -343,7 +458,7 @@ export default function AdminOrdersPage() {
                 className="w-full"
                 disabled={saving}
               >
-                {saving ? "Updating..." : "Save Order Update"}
+                {saving ? "Saving..." : "Save & Sync Order"}
               </Button>
             </form>
           </aside>

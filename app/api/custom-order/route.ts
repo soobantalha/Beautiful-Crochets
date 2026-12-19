@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { adminDb, isAdminConfigured, verifyRequestUser } from "@/lib/firebase/admin";
 import { customOrderSchema } from "@/lib/validators";
 import { sendEmail } from "@/lib/email";
+import { sendOrderEmailViaSheet, trackSheetActivity } from "@/lib/sheets";
 
 export async function POST(request: Request) {
   try {
@@ -32,11 +33,28 @@ export async function POST(request: Request) {
       updatedAt: now,
     });
 
-    await sendEmail({
-      to: parsed.data.email,
-      subject: "We received your Bespoke Commission Request | Beautiful Crochets",
-      html: `<p>Dear ${parsed.data.name},</p><p>Thank you for submitting your custom ${parsed.data.productType} request. Our studio artisans will review your color palette and timeline and reply within 48 hours.</p>`,
-    });
+    Promise.all([
+      trackSheetActivity({
+        userId: user?.uid || "guest",
+        name: parsed.data.name,
+        email: parsed.data.email,
+        phone: parsed.data.phone || "—",
+        role: user?.role || "guest",
+        whatUsed: `Custom Commission Request (${parsed.data.productType})`,
+        orderId: docRef.id,
+        orderStatus: "new",
+      }),
+      sendOrderEmailViaSheet({
+        to: parsed.data.email,
+        subject: "Bespoke Commission Request Received | Beautiful Crochets",
+        message: `Dear ${parsed.data.name},<br/><br/>Thank you for requesting a custom <strong>${parsed.data.productType}</strong> (${parsed.data.colors.join(", ")}). Our studio will review your details and message you on WhatsApp or email within 48 hours.`,
+      }),
+      sendEmail({
+        to: parsed.data.email,
+        subject: "We received your Bespoke Commission Request | Beautiful Crochets",
+        html: `<p>Dear ${parsed.data.name},</p><p>Thank you for submitting your custom ${parsed.data.productType} request. Our studio artisans will review your color palette and timeline and reply within 48 hours.</p>`,
+      }),
+    ]).catch(() => {});
 
     return NextResponse.json({ id: docRef.id, ok: true });
   } catch (error) {

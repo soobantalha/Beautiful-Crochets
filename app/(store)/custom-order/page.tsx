@@ -17,6 +17,7 @@ export default function CustomOrderPage() {
 
   const [name, setName] = useState(profile?.name || "");
   const [email, setEmail] = useState(profile?.email || user?.email || "");
+  const [phone, setPhone] = useState(profile?.phone || "");
   const [productType, setProductType] = useState(CUSTOM_ORDER_TYPES[0]);
   const [colors, setColors] = useState<string[]>(["Warm Cream", "Caramel"]);
   const [size, setSize] = useState("");
@@ -52,6 +53,7 @@ export default function CustomOrderPage() {
         body: JSON.stringify({
           name: name || profile?.name || "",
           email: email || user?.email || "",
+          phone,
           productType,
           colors,
           size,
@@ -64,7 +66,7 @@ export default function CustomOrderPage() {
       if (!res.ok) throw new Error(data.error || "Failed to submit request");
 
       setSubmitted(true);
-      toast.success("Custom commission submitted! We'll reply within 48 hours.");
+      toast.success("Custom commission submitted! We'll message you shortly.");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not submit commission"
@@ -85,9 +87,8 @@ export default function CustomOrderPage() {
           Commission a Custom Piece
         </h1>
         <p className="mt-3 text-base text-[var(--muted)]">
-          Select your silhouette, organic yarn palette, sizing, and timeline.
-          No image upload required—describe your vision and our makers will
-          prepare a tailored quote.
+          Select your silhouette, organic yarn palette, sizing, and WhatsApp
+          number. Our makers will review your request and coordinate directly.
         </p>
       </div>
 
@@ -97,11 +98,11 @@ export default function CustomOrderPage() {
             <CheckCircle2 className="h-8 w-8" />
           </div>
           <h2 className="mt-5 font-display text-3xl font-medium">
-            Commission Request Received
+            Commission Request Booked for Review
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm text-[var(--muted)]">
             Our lead crochet artisan is reviewing your color selection and
-            timeline. Expect a personalized studio response within 48 hours.
+            timeline. Expect a WhatsApp or email message within 48 hours.
           </p>
           <Button
             variant="primary"
@@ -116,7 +117,7 @@ export default function CustomOrderPage() {
           onSubmit={handleSubmit}
           className="mt-12 rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 sm:p-10 space-y-8 shadow-luxury"
         >
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="co-name">Your Name</Label>
               <Input
@@ -138,6 +139,16 @@ export default function CustomOrderPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="co-phone">WhatsApp / Phone</Label>
+              <Input
+                id="co-phone"
+                required
+                placeholder="+92 300 1234567"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -156,7 +167,6 @@ export default function CustomOrderPage() {
             </select>
           </div>
 
-          {/* Color Palette Swatches */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label>Select Yarn Color Palette</Label>

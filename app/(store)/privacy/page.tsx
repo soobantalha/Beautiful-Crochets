@@ -15,19 +15,39 @@ export default function PrivacyPage() {
       <h1 className="font-display text-4xl font-medium">Privacy Policy</h1>
       <div className="space-y-4 text-sm leading-relaxed text-[var(--muted)]">
         <p>
-          {BRAND.name} respects your privacy. When you browse as a guest, any
-          greeting name or shopping bag items are stored locally in your
-          browser and never shared with third parties.
+          {BRAND.name} respects your privacy. When you browse as an unnamed
+          guest, shopping bag items remain stored locally in your browser.
         </p>
         <p>
-          When you sign in using Google Authentication to place an order or
-          submit a product review, we collect only your name, email address,
-          profile photo, and shipping address strictly for fulfilling your
-          orders and providing order status updates.
+          When you sign in via Google Authentication or provide your name, we
+          collect your active user ID (UID), name, email address, WhatsApp /
+          phone number, and shipping address in order to review, confirm, and
+          coordinate your handmade orders.
         </p>
         <p>
-          You may update or remove your saved shipping addresses anytime from
-          your Account page, or email {BRAND.supportEmail} for account deletion.
+          <strong>Operational Ledger & Activity Logging (Google Sheets):</strong>{" "}
+          For internal order management, customer support on WhatsApp, and
+          atelier security, {BRAND.name} logs your name, active user ID,
+          contact email/phone, site pages or features used, and booked order IDs
+          and statuses into a private studio Google Sheets ledger operated by{" "}
+          {BRAND.name}. We never sell or share this operational data with third
+          parties.
+        </p>
+        <p>
+          Admin and Super Admin logins from unrecognized browsers or devices
+          are additionally protected with a one-time Email OTP verification
+          check and security audit entry.
+        </p>
+        <p>
+          You may update or remove saved shipping addresses anytime from your
+          Account page, or email{" "}
+          <a
+            href={`mailto:${BRAND.supportEmail}`}
+            className="text-[var(--primary)] underline"
+          >
+            {BRAND.supportEmail}
+          </a>{" "}
+          to request deletion of your profile records.
         </p>
       </div>
     </div>

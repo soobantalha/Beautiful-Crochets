@@ -2,7 +2,9 @@ import { z } from "zod";
 
 export const shippingAddressSchema = z.object({
   fullName: z.string().min(2, "Full name is required"),
-  phone: z.string().min(6, "Valid phone number is required"),
+  phone: z
+    .string()
+    .min(7, "Valid WhatsApp / phone number is required so our team can reach you"),
   line1: z.string().min(4, "Street address is required"),
   line2: z.string().optional(),
   city: z.string().min(2, "City is required"),
@@ -13,7 +15,9 @@ export const shippingAddressSchema = z.object({
 
 export const checkoutSchema = z.object({
   shippingAddress: shippingAddressSchema,
-  paymentMethod: z.enum(["cod", "stripe", "razorpay"]).default("cod"),
+  paymentMethod: z
+    .enum(["review_whatsapp", "cod", "stripe", "razorpay"])
+    .default("review_whatsapp"),
   notes: z.string().max(500).optional(),
 });
 
@@ -27,6 +31,7 @@ export const contactSchema = z.object({
 export const customOrderSchema = z.object({
   name: z.string().min(2, "Your name is required"),
   email: z.string().email("Valid email address is required"),
+  phone: z.string().min(7, "WhatsApp / phone number is required").optional().or(z.literal("")),
   productType: z.string().min(2, "Please choose a piece type"),
   colors: z.array(z.string()).min(1, "Select at least one yarn color"),
   size: z.string().min(1, "Size or dimensions are required"),
@@ -70,10 +75,17 @@ export const siteSettingsSchema = z.object({
   announcementText: z.string().min(1, "Announcement text is required"),
   shippingFee: z.number().int().min(0),
   freeShippingThreshold: z.number().int().min(0),
-  paymentMethodEnabled: z.enum(["cod", "stripe", "razorpay"]),
+  paymentMethodEnabled: z.enum([
+    "review_whatsapp",
+    "cod",
+    "stripe",
+    "razorpay",
+  ]),
   stripeEnabled: z.boolean().optional(),
   razorpayEnabled: z.boolean().optional(),
   contactEmail: z.string().email(),
+  whatsappNumber: z.string().optional(),
+  googleSheetUrl: z.string().optional(),
   socialLinks: z.object({
     instagram: z.string().url().or(z.literal("")),
     whatsapp: z.string().url().or(z.literal("")),

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminAuth, adminDb, isAdminConfigured } from "@/lib/firebase/admin";
+import { trackSheetActivity } from "@/lib/sheets";
 import type { UserProfile, UserRole } from "@/types";
 
 export async function POST(request: Request) {
@@ -24,6 +25,8 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const fallbackName =
       typeof body?.fallbackName === "string" ? body.fallbackName.trim() : "";
+    const deviceId =
+      typeof body?.deviceId === "string" ? body.deviceId.trim() : "";
 
     const email = (decoded.email || "").toLowerCase();
     const superAdminEmails = [
@@ -51,6 +54,7 @@ export async function POST(request: Request) {
         role,
         phone: "",
         addresses: [],
+        trustedDevices: [],
         createdAt: now,
         updatedAt: now,
       };
@@ -81,12 +85,30 @@ export async function POST(request: Request) {
         role: nextRole,
         phone: existing.phone || "",
         addresses: existing.addresses || [],
+        trustedDevices: existing.trustedDevices || [],
         createdAt: existing.createdAt || now,
         updatedAt: now,
       };
     }
 
-    return NextResponse.json({ profile });
+    const isAdminUser =
+      profile.role === "admin" || profile.role === "super_admin";
+    const deviceTrusted = isAdminUser
+      ? Boolean(deviceId && profile.trustedDevices?.includes(deviceId))
+      : true;
+
+    // Non-blocking activity sync to Google Sheets
+    trackSheetActivity({
+      userId: profile.uid,
+      name: profile.name || "Signed-in User",
+      email: profile.email,
+      phone: profile.phone || "—",
+      role: profile.role,
+      whatUsed: "Google Sign-In",
+      device: deviceId || "Web",
+    }).catch(() => {});
+
+    return NextResponse.json({ profile, deviceTrusted });
   } catch (error) {
     console.error("[/api/auth/onSignIn] Error:", error);
     return NextResponse.json(

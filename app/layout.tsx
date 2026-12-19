@@ -37,21 +37,25 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND.name}`,
   },
   description:
-    "Handmade with love, crafted to last. Luxury small-batch crochet bags, heirloom blankets, cardigans, and everlasting floral bouquets crafted by Beautiful Crochets.",
+    "Crafted Beyond the Ordinary. Luxury small-batch crochet bags, heirloom blankets, cardigans, and everlasting floral bouquets by Beautiful Crochets.",
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
     siteName: BRAND.name,
-    title: `${BRAND.name} — ${BRAND.tagline}`,
+    title: `${BRAND.name} — ${BRAND.shortTagline}`,
     description:
       "Small-batch heirloom crochet pieces crafted stitch by stitch from organic yarns.",
-    images: ["/hero/hero-main.svg"],
+    images: ["/logo.jpg"],
   },
   twitter: {
     card: "summary_large_image",
     title: BRAND.name,
-    description: BRAND.tagline,
-    images: ["/hero/hero-main.svg"],
+    description: BRAND.shortTagline,
+    images: ["/logo.jpg"],
   },
 };
 

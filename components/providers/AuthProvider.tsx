@@ -7,6 +7,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import {
   onAuthStateChanged,
   signOut as firebaseSignOut,
@@ -40,6 +41,9 @@ interface AuthContextValue {
   displayGreetingName: string;
   isAdmin: boolean;
   isSuperAdmin: boolean;
+  deviceId: string;
+  deviceTrusted: boolean;
+  markDeviceTrusted: () => void;
   signIn: () => Promise<UserProfile | null>;
   signOut: () => Promise<void>;
   getIdToken: () => Promise<string | null>;
@@ -49,12 +53,26 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const GUEST_NAME_KEY = "bc_guest_name";
+const DEVICE_ID_KEY = "bc_device_id";
+
+function getOrCreateDeviceId(): string {
+  if (typeof window === "undefined") return "";
+  let id = localStorage.getItem(DEVICE_ID_KEY);
+  if (!id) {
+    id = `dev_${crypto.randomUUID()}`;
+    localStorage.setItem(DEVICE_ID_KEY, id);
+  }
+  return id;
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(isFirebaseConfigured);
   const [guestName, setGuestNameState] = useState<string>("");
+  const [deviceId, setDeviceId] = useState<string>("");
+  const [deviceTrusted, setDeviceTrusted] = useState<boolean>(false);
   const [needsNamePrompt, setNeedsNamePrompt] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [savingName, setSavingName] = useState(false);
@@ -63,8 +81,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem(GUEST_NAME_KEY) || "";
-      setGuestNameState(saved);
+      setGuestNameState(localStorage.getItem(GUEST_NAME_KEY) || "");
+      setDeviceId(getOrCreateDeviceId());
     }
   }, []);
 
@@ -84,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           typeof window !== "undefined"
             ? localStorage.getItem(GUEST_NAME_KEY) || ""
             : "";
+        const devId = getOrCreateDeviceId();
 
         const res = await fetch("/api/auth/onSignIn", {
           method: "POST",
@@ -93,6 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           },
           body: JSON.stringify({
             fallbackName: firebaseUser.displayName || savedGuestName || "",
+            deviceId: devId,
           }),
         });
 
@@ -100,6 +120,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const data = await res.json();
           const syncedProfile = data.profile as UserProfile;
           setProfile(syncedProfile);
+          setDeviceTrusted(Boolean(data.deviceTrusted));
           if (!syncedProfile.name || syncedProfile.name.trim().length < 1) {
             setNeedsNamePrompt(true);
           }
@@ -112,13 +133,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error("[Auth] onSignIn API sync error:", err);
       }
 
-      // Fallback direct Firestore read if API failed
       if (db) {
         try {
           const snap = await getDoc(doc(db, "users", firebaseUser.uid));
           if (snap.exists()) {
             const p = { uid: snap.id, ...snap.data() } as UserProfile;
             setProfile(p);
+            const devId = getOrCreateDeviceId();
+            setDeviceTrusted(Boolean(p.trustedDevices?.includes(devId)));
             if (!p.name) setNeedsNamePrompt(true);
             return p;
           }
@@ -143,12 +165,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await syncUserOnSignIn(firebaseUser);
       } else {
         setProfile(null);
+        setDeviceTrusted(false);
       }
       setLoading(false);
     });
 
     return () => unsub();
   }, [syncUserOnSignIn]);
+
+  // Track active user page visits silently for operational Google Sheet ledger
+  useEffect(() => {
+    if (!pathname) return;
+    if (!user && !guestName) return;
+
+    let cancelled = false;
+    async function trackVisit() {
+      try {
+        const token = user ? await user.getIdToken() : null;
+        if (cancelled) return;
+        await fetch("/api/track", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({
+            whatUsed: `Visited ${pathname}`,
+            guestName,
+            phone: profile?.phone || "",
+            device: deviceId || "Web",
+          }),
+        });
+      } catch {
+        // silent telemetry
+      }
+    }
+    trackVisit();
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname, user, guestName, profile?.phone, deviceId]);
 
   const signIn = useCallback(async () => {
     if (!isFirebaseConfigured) {
@@ -180,6 +236,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await firebaseSignOut(auth);
     setUser(null);
     setProfile(null);
+    setDeviceTrusted(false);
     toast.success("Signed out gracefully.");
   }, []);
 
@@ -193,6 +250,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await syncUserOnSignIn(auth.currentUser);
     }
   }, [syncUserOnSignIn]);
+
+  const markDeviceTrusted = useCallback(() => {
+    setDeviceTrusted(true);
+  }, []);
 
   const handleSaveMissingName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -234,6 +295,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         displayGreetingName,
         isAdmin,
         isSuperAdmin,
+        deviceId,
+        deviceTrusted,
+        markDeviceTrusted,
         signIn,
         signOut,
         getIdToken,
@@ -242,7 +306,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      {/* Prompt once after sign-in if user doc has no name */}
       <Dialog open={needsNamePrompt} onOpenChange={setNeedsNamePrompt}>
         <DialogContent className="max-w-md">
           <DialogTitle className="font-display text-2xl font-medium">

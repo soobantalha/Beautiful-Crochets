@@ -9,6 +9,7 @@ import {
   Command,
   ExternalLink,
   FolderTree,
+  KeyRound,
   LayoutDashboard,
   Lock,
   Mail,
@@ -17,42 +18,62 @@ import {
   Package,
   Palette,
   Settings,
+  ShieldCheck,
   ShoppingBag,
   Star,
   Sun,
   Users,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { BRAND } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/primitives";
-import { Input } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/orders", label: "Orders", icon: Package },
   { href: "/admin/products", label: "Products", icon: ShoppingBag },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
-  { href: "/admin/orders", label: "Orders", icon: Package },
-  { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/custom-orders", label: "Custom Orders", icon: Palette },
+  { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
-  { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/customers", label: "Customers & Admins", icon: Users },
   { href: "/admin/settings", label: "Site Settings", icon: Settings },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, profile, loading, isAdmin, isSuperAdmin, signIn, signOut } =
-    useAuth();
+  const {
+    user,
+    profile,
+    loading,
+    isAdmin,
+    isSuperAdmin,
+    deviceId,
+    deviceTrusted,
+    markDeviceTrusted,
+    getIdToken,
+    signIn,
+    signOut,
+  } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
+
+  // Admin New-Device Email OTP state
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpMaskedEmail, setOtpMaskedEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -69,6 +90,71 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     setMobileOpen(false);
   }, [pathname]);
 
+  const handleSendOtp = async () => {
+    setSendingOtp(true);
+    try {
+      const token = await getIdToken();
+      const deviceLabel =
+        typeof navigator !== "undefined"
+          ? `${navigator.platform} · ${navigator.userAgent.slice(0, 48)}`
+          : "Web Browser";
+
+      const res = await fetch("/api/auth/admin-otp/send", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ deviceId, deviceLabel }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not send verification code");
+
+      if (data.trusted) {
+        markDeviceTrusted();
+        toast.success("Device verified.");
+        return;
+      }
+
+      setOtpSent(true);
+      setOtpMaskedEmail(data.emailMasked || user?.email || "");
+      toast.success(`6-digit verification code sent to ${data.emailMasked || "your email"}`);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to send OTP"
+      );
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setVerifyingOtp(true);
+    try {
+      const token = await getIdToken();
+      const res = await fetch("/api/auth/admin-otp/verify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ deviceId, code: otpCode.trim() }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Verification failed");
+
+      markDeviceTrusted();
+      toast.success("New device verified & trusted!");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Invalid code");
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg)]">
@@ -81,15 +167,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4">
         <div className="w-full max-w-md rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-10 text-center shadow-luxury space-y-5">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent)]/30 text-[var(--primary)]">
-            <Lock className="h-6 w-6" />
+          <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full border border-[#C08457]/40 shadow-sm">
+            <Image src="/logo.jpg" alt="Beautiful Crochets" fill className="object-cover" />
           </div>
           <h1 className="font-display text-3xl font-medium">
             Atelier Admin Sign-In
           </h1>
           <p className="text-sm text-[var(--muted)]">
-            Sign in with your authorized Google account to manage Beautiful
-            Crochets inventory, orders, and studio settings.
+            Sign in with your authorized Google Super Admin / Admin account to
+            manage Beautiful Crochets.
           </p>
           <Button variant="primary" size="lg" onClick={signIn} className="w-full">
             Sign In with Google
@@ -133,6 +219,108 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // New-Device Email OTP Security Gate for Admin / Super Admin
+  if (!deviceTrusted) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4">
+        <div className="w-full max-w-md rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-8 sm:p-10 shadow-luxury space-y-6">
+          <div className="text-center space-y-3">
+            <div className="relative mx-auto h-16 w-16 overflow-hidden rounded-full border border-[#C08457]/40">
+              <Image src="/logo.jpg" alt="Logo" fill className="object-cover" />
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-900">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              New Device Security Check
+            </div>
+            <h1 className="font-display text-2xl font-medium">
+              Verify Your Admin Device
+            </h1>
+            <p className="text-xs leading-relaxed text-[var(--muted)]">
+              You are signing into the Admin Atelier from a new browser or
+              device as <strong>{user.email}</strong>. Confirm with a 6-digit
+              Email OTP to continue.
+            </p>
+          </div>
+
+          {!otpSent ? (
+            <div className="space-y-3">
+              <Button
+                type="button"
+                variant="primary"
+                size="lg"
+                onClick={handleSendOtp}
+                disabled={sendingOtp}
+                className="w-full"
+              >
+                <KeyRound className="h-4 w-4" />
+                {sendingOtp
+                  ? "Sending Code..."
+                  : "Send 6-Digit Email OTP"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={signOut}
+                className="w-full text-xs"
+              >
+                Sign Out
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="space-y-4">
+              <p className="rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)] p-3 text-center text-xs text-[var(--muted)]">
+                Verification code sent to <strong>{otpMaskedEmail}</strong>.
+                Valid for 10 minutes.
+              </p>
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-otp">Enter 6-Digit Code</Label>
+                <Input
+                  id="admin-otp"
+                  required
+                  maxLength={6}
+                  inputMode="numeric"
+                  placeholder="123456"
+                  value={otpCode}
+                  onChange={(e) =>
+                    setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  className="text-center font-mono text-xl tracking-[0.4em]"
+                  autoFocus
+                />
+              </div>
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={verifyingOtp || otpCode.length < 6}
+                className="w-full"
+              >
+                {verifyingOtp ? "Verifying..." : "Verify & Unlock Atelier"}
+              </Button>
+              <div className="flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={sendingOtp}
+                  className="text-[var(--primary)] hover:underline cursor-pointer"
+                >
+                  {sendingOtp ? "Resending..." : "Resend Code"}
+                </button>
+                <button
+                  type="button"
+                  onClick={signOut}
+                  className="text-[var(--muted)] hover:text-[var(--error)] cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   const navItems = isSuperAdmin
     ? [
         ...ADMIN_NAV,
@@ -155,8 +343,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col justify-between p-5">
       <div className="space-y-6">
         <Link href="/admin" className="flex items-center gap-3 px-2">
-          <div className="relative h-9 w-9 overflow-hidden rounded-xl border border-[var(--border-warm)]">
-            <Image src="/logo.svg" alt="Logo" fill className="object-cover" />
+          <div className="relative h-10 w-10 overflow-hidden rounded-full border border-[#C08457]/40 bg-[#FAF6F0]">
+            <Image src="/logo.jpg" alt="Logo" fill className="object-cover" />
           </div>
           <div>
             <p className="font-display text-base font-semibold leading-none">
@@ -194,6 +382,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className="space-y-3 border-t border-[var(--border-warm)] pt-4">
+        <div className="flex items-center gap-2 rounded-2xl bg-emerald-500/10 px-3 py-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+          <span>Trusted Device Verified</span>
+        </div>
         <Link
           href="/"
           className="flex items-center justify-between rounded-2xl border border-[var(--border-warm)] px-3.5 py-2 text-xs font-medium hover:border-[var(--primary)] transition-colors"
@@ -213,16 +405,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-[var(--border-warm)] bg-[var(--surface)] lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">
           {SidebarContent}
         </div>
       </aside>
 
-      {/* Main Column */}
       <div className="flex flex-1 flex-col min-w-0">
-        {/* Top Bar */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border-warm)] bg-[var(--surface)]/85 px-4 py-3 backdrop-blur-md sm:px-8">
           <div className="flex items-center gap-3">
             <button
@@ -266,19 +455,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* Page Content */}
         <main className="flex-1 p-4 sm:p-8">{children}</main>
 
-        {/* Admin Dashboard Footer */}
+        {/* Admin Dashboard Footer with clickable Sooban Talha Technologies link */}
         <footer className="border-t border-[var(--border-warm)] bg-[var(--surface)]/60 px-6 py-4 text-xs text-[var(--muted)] flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>{BRAND.name} · Admin Atelier</span>
-          <span className="font-medium text-[var(--primary)]">
+          <span>{BRAND.name} · Executive Admin Atelier</span>
+          <a
+            href={BRAND.developerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[var(--primary)] hover:underline underline-offset-4"
+          >
             {BRAND.developedBy}
-          </span>
+          </a>
         </footer>
       </div>
 
-      {/* Mobile Sidebar Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -299,7 +491,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Cmd+K Command Palette */}
       <Dialog open={paletteOpen} onOpenChange={setPaletteOpen}>
         <DialogContent className="max-w-md p-4">
           <DialogTitle className="sr-only">Admin Command Palette</DialogTitle>

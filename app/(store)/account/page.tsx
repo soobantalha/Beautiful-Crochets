@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
+  ExternalLink,
   MapPin,
   Package,
   Plus,
@@ -19,7 +20,13 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Badge } from "@/components/ui/card";
 
-const TIMELINE_STEPS = ["pending", "processing", "shipped", "delivered"];
+const TIMELINE_STEPS = [
+  "in_review",
+  "accepted",
+  "processing",
+  "shipped",
+  "delivered",
+];
 
 export default function AccountPage() {
   const { user, profile, loading, signIn, getIdToken, refreshProfile } =
@@ -91,8 +98,8 @@ export default function AccountPage() {
             Your Atelier Account
           </h1>
           <p className="text-sm text-[var(--muted)]">
-            Sign in with Google to view your handmade order history, tracking
-            timeline, and saved shipping addresses.
+            Sign in with Google to view your booked orders, review & acceptance
+            status, and saved shipping addresses.
           </p>
           <Button variant="primary" size="lg" onClick={signIn} className="w-full">
             Sign In with Google
@@ -179,7 +186,6 @@ export default function AccountPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
-      {/* Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-warm)] pb-8 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
           {user.photoURL ? (
@@ -228,12 +234,12 @@ export default function AccountPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="prof-phone">Phone Number</Label>
+              <Label htmlFor="prof-phone">WhatsApp / Phone Number</Label>
               <Input
                 id="prof-phone"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+1 555 019 2834"
+                placeholder="+92 300 1234567"
               />
             </div>
             <Button
@@ -277,7 +283,7 @@ export default function AccountPage() {
                 />
                 <Input
                   required
-                  placeholder="Phone"
+                  placeholder="WhatsApp / Phone"
                   value={newAddress.phone}
                   onChange={(e) =>
                     setNewAddress({ ...newAddress, phone: e.target.value })
@@ -367,7 +373,7 @@ export default function AccountPage() {
 
         {/* Right: Order History */}
         <div className="lg:col-span-7 space-y-5">
-          <h2 className="font-display text-2xl font-medium">Order History</h2>
+          <h2 className="font-display text-2xl font-medium">Booked Orders</h2>
 
           {loadingOrders ? (
             <div className="space-y-4">
@@ -381,7 +387,7 @@ export default function AccountPage() {
                 No orders yet
               </p>
               <p className="mt-1 text-sm text-[var(--muted)]">
-                Your handcrafted orders and tracking timelines will appear here.
+                Your booked orders and live review status will appear here.
               </p>
               <Button asChild variant="primary" className="mt-5">
                 <Link href="/shop">Shop Now</Link>
@@ -391,10 +397,10 @@ export default function AccountPage() {
             <div className="space-y-5">
               {orders.map((order) => {
                 const meta =
-                  ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
-                const activeStep = TIMELINE_STEPS.indexOf(
-                  order.status === "paid" ? "pending" : order.status
-                );
+                  ORDER_STATUS_META[order.status] || ORDER_STATUS_META.in_review;
+                const activeStep = TIMELINE_STEPS.indexOf(order.status);
+                const isDeclined =
+                  order.status === "declined" || order.status === "cancelled";
 
                 return (
                   <div
@@ -407,8 +413,8 @@ export default function AccountPage() {
                           {order.orderNumber}
                         </p>
                         <p className="text-xs text-[var(--muted)]">
-                          Placed {formatDate(order.createdAt)} ·{" "}
-                          {order.paymentMethod.toUpperCase()}
+                          Booked {formatDate(order.createdAt)} · WhatsApp:{" "}
+                          {order.shippingAddress?.phone}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
@@ -419,9 +425,8 @@ export default function AccountPage() {
                       </div>
                     </div>
 
-                    {/* Status Timeline */}
-                    {order.status !== "cancelled" && (
-                      <div className="grid grid-cols-4 gap-2 pt-1">
+                    {!isDeclined ? (
+                      <div className="grid grid-cols-5 gap-2 pt-1">
                         {TIMELINE_STEPS.map((step, idx) => {
                           const done = idx <= activeStep;
                           return (
@@ -436,24 +441,31 @@ export default function AccountPage() {
                               />
                               <p
                                 className={cn(
-                                  "flex items-center gap-1 text-[11px] capitalize",
+                                  "flex items-center gap-1 text-[10px] sm:text-[11px] capitalize",
                                   done
                                     ? "font-semibold text-[var(--text)]"
                                     : "text-[var(--muted)]"
                                 )}
                               >
                                 {done && (
-                                  <CheckCircle2 className="h-3 w-3 text-[#C08457]" />
+                                  <CheckCircle2 className="h-3 w-3 shrink-0 text-[#C08457]" />
                                 )}
-                                {step === "processing" ? "Crafting" : step}
+                                {step === "in_review"
+                                  ? "In Review"
+                                  : step === "processing"
+                                    ? "Processing"
+                                    : step}
                               </p>
                             </div>
                           );
                         })}
                       </div>
-                    )}
+                    ) : order.declineReason ? (
+                      <p className="text-xs text-rose-700 dark:text-rose-300">
+                        Studio note: {order.declineReason}
+                      </p>
+                    ) : null}
 
-                    {/* Items */}
                     <div className="space-y-1.5 text-sm">
                       {order.items.map((item) => (
                         <div
@@ -468,11 +480,24 @@ export default function AccountPage() {
                       ))}
                     </div>
 
-                    {order.trackingNumber && (
-                      <p className="text-xs font-medium text-[var(--primary)]">
-                        Tracking #: {order.trackingNumber}
-                      </p>
-                    )}
+                    <div className="flex items-center justify-between pt-2 border-t border-[var(--border-warm)]">
+                      {order.trackingNumber ? (
+                        <p className="text-xs font-medium text-[var(--primary)]">
+                          Tracking #: {order.trackingNumber}
+                        </p>
+                      ) : (
+                        <span className="text-xs text-[var(--muted)]">
+                          {meta.description}
+                        </span>
+                      )}
+                      <Link
+                        href={`/thank-you/${order.id}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline shrink-0 ml-3"
+                      >
+                        Live Status
+                        <ExternalLink className="h-3 w-3" />
+                      </Link>
+                    </div>
                   </div>
                 );
               })}

@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     });
 
     await sendEmail({
-      to: process.env.SUPER_ADMIN_1_EMAIL || "hello@beautifulcrochets.com",
+      to: process.env.SUPER_ADMIN_1_EMAIL || "crochetsbeautiful@gmail.com",
       subject: `[Contact] ${parsed.data.subject} — ${parsed.data.name}`,
       html: `<p><strong>From:</strong> ${parsed.data.name} (${parsed.data.email})</p><p>${parsed.data.body}</p>`,
     });

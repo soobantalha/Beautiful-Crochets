@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Award, Heart, Leaf, Sparkles } from "lucide-react";
+import { Award, ExternalLink, Heart, Leaf, Sparkles } from "lucide-react";
 import { BRAND } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 
@@ -31,7 +31,7 @@ export default function AboutPage() {
     {
       year: "2026",
       title: "The Digital Boutique",
-      desc: "Launched our bespoke storefront, custom-engineered by Sooban Talha Technologies for zero-compromise craft.",
+      desc: "Launched our bespoke storefront, engineered by Sooban Talha Technologies for zero-compromise craft.",
     },
   ];
 
@@ -54,7 +54,8 @@ export default function AboutPage() {
     {
       icon: Award,
       title: "Digital Craftsmanship",
-      desc: "Proudly architected and developed by Sooban Talha Technologies.",
+      desc: "Architected by Sooban Talha Technologies.",
+      href: BRAND.developerUrl,
     },
   ];
 
@@ -94,10 +95,10 @@ export default function AboutPage() {
         </div>
 
         <div className="lg:col-span-6">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-[var(--border-warm)] shadow-luxury">
+          <div className="relative aspect-square overflow-hidden rounded-3xl border border-[var(--border-warm)] bg-[#FAF6F0] shadow-luxury">
             <Image
-              src="/about/studio.svg"
-              alt="Beautiful Crochets Studio Craftsmanship"
+              src="/logo.jpg"
+              alt="Beautiful Crochets Brand Seal"
               fill
               className="object-cover"
             />
@@ -122,7 +123,7 @@ export default function AboutPage() {
             Meet the Atelier
           </p>
           <h2 className="font-display text-3xl font-medium sm:text-4xl">
-            Crafted Slowly. Signed With Care.
+            Crafted Beyond the Ordinary.
           </h2>
           <p className="text-base leading-relaxed text-[var(--muted)]">
             Our studio brings together master crocheters who spend between 6
@@ -134,12 +135,27 @@ export default function AboutPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--primary)]">
               Engineering & Digital Atelier
             </p>
-            <p className="mt-1.5 font-display text-lg font-medium">
+            <a
+              href={BRAND.developerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1.5 inline-flex items-center gap-2 font-display text-lg font-medium text-[var(--text)] hover:text-[var(--primary)] transition-colors"
+            >
               {BRAND.developedBy}
-            </p>
+              <ExternalLink className="h-4 w-4 text-[var(--primary)]" />
+            </a>
             <p className="mt-1 text-sm text-[var(--muted)]">
               This bespoke storefront and atelier management platform is
-              thoughtfully crafted by {BRAND.developer}.
+              thoughtfully crafted by{" "}
+              <a
+                href={BRAND.developerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--primary)] underline underline-offset-4"
+              >
+                {BRAND.developer}
+              </a>
+              .
             </p>
           </div>
         </div>
@@ -190,7 +206,22 @@ export default function AboutPage() {
                 {val.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-                {val.desc}
+                {val.href ? (
+                  <>
+                    Architected by{" "}
+                    <a
+                      href={val.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[var(--primary)] underline underline-offset-4"
+                    >
+                      {BRAND.developer}
+                    </a>
+                    .
+                  </>
+                ) : (
+                  val.desc
+                )}
               </p>
             </div>
           ))}

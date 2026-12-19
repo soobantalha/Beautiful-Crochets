@@ -1,4 +1,4 @@
-export type UserRole = 'customer' | 'admin' | 'super_admin';
+export type UserRole = "customer" | "admin" | "super_admin";
 
 export interface ShippingAddress {
   id?: string;
@@ -22,6 +22,7 @@ export interface UserProfile {
   role: UserRole;
   phone?: string;
   addresses: ShippingAddress[];
+  trustedDevices?: string[];
   createdAt: string;
   updatedAt?: string;
 }
@@ -58,15 +59,16 @@ export interface Category {
 }
 
 export type OrderStatus =
-  | 'pending'
-  | 'paid'
-  | 'processing'
-  | 'shipped'
-  | 'delivered'
-  | 'cancelled';
+  | "in_review"
+  | "accepted"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "declined"
+  | "cancelled";
 
-export type PaymentMethod = 'cod' | 'stripe' | 'razorpay';
-export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
+export type PaymentMethod = "review_whatsapp" | "cod" | "stripe" | "razorpay";
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 
 export interface OrderItem {
   productId: string;
@@ -91,6 +93,7 @@ export interface Order {
   paymentStatus: PaymentStatus;
   shippingAddress: ShippingAddress;
   trackingNumber?: string;
+  declineReason?: string;
   notes?: string;
   adminNotes?: string;
   createdAt: string;
@@ -109,13 +112,14 @@ export interface ContactMessage {
   createdAt: string;
 }
 
-export type CustomOrderStatus = 'new' | 'in_progress' | 'done';
+export type CustomOrderStatus = "new" | "in_progress" | "done";
 
 export interface CustomOrder {
   id: string;
   userId?: string | null;
   name: string;
   email: string;
+  phone?: string;
   productType: string;
   colors: string[];
   size: string;
@@ -154,6 +158,8 @@ export interface SiteSettings {
   stripeEnabled?: boolean;
   razorpayEnabled?: boolean;
   contactEmail: string;
+  whatsappNumber?: string;
+  googleSheetUrl?: string;
   socialLinks: {
     instagram: string;
     whatsapp: string;

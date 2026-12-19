@@ -22,7 +22,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Products: public read, admin write, permanent delete super_admin only
+    // Products: public read, admin create/update, super_admin permanent delete
     match /products/{productId} {
       allow read: if true;
       allow create, update: if isAdmin();
@@ -41,20 +41,29 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Users: user reads/writes own profile (cannot self-escalate role), admin reads all, super_admin updates roles
+    // Users: owner reads/updates own profile (cannot alter role or trustedDevices from client)
     match /users/{userId} {
       allow read: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) &&
-        (!('role' in request.resource.data) || request.resource.data.role == 'customer');
+        (!('role' in request.resource.data) || request.resource.data.role == 'customer') &&
+        (!('trustedDevices' in request.resource.data));
       allow update: if (isOwner(userId) &&
-        request.resource.data.role == resource.data.role) || isSuperAdmin();
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.trustedDevices == resource.data.trustedDevices) || isSuperAdmin();
       allow delete: if isSuperAdmin();
     }
 
-    // Orders: user reads own, admin reads all, user creates own, admin updates status
+    // Admin New-Device Email OTPs: strictly server-only via Firebase Admin SDK
+    match /adminOtps/{otpId} {
+      allow read, write: if false;
+    }
+
+    // Orders: user reads own, admin reads all, signed-in user creates own in 'in_review', admin accepts/declines/updates
     match /orders/{orderId} {
       allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'in_review';
       allow update: if isAdmin();
       allow delete: if isSuperAdmin();
     }
@@ -87,8 +96,7 @@ service cloud.firestore {
 
     // Activity Log: admin create/read, super_admin full access
     match /activityLog/{logId} {
-      allow create: if isAdmin();
-      allow read: if isAdmin();
+      allow create, read: if isAdmin();
       allow update, delete: if isSuperAdmin();
     }
   }

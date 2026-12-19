@@ -2,23 +2,27 @@ import type { SiteSettings } from "@/types";
 
 export const BRAND = {
   name: "Beautiful Crochets",
-  tagline: "Handmade with love, crafted to last.",
+  tagline: "Crafted Beyond the Ordinary · Handmade with love, crafted to last.",
+  shortTagline: "Crafted Beyond the Ordinary",
   developer: "Sooban Talha Technologies",
+  developerUrl: "https://soobantalhatech.xyz",
   signature: "Crafted by Sooban Talha Technologies",
   developedBy: "Developed by Sooban Talha Technologies",
-  supportEmail: "hello@beautifulcrochets.com",
+  supportEmail: "crochetsbeautiful@gmail.com",
   location: "Artisan Studio · Worldwide Shipping",
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcementText:
-    "Complimentary gift wrapping & free shipping on orders over $120 ✨",
+    "Orders reviewed personally by our atelier · Complimentary gift wrapping on orders over $120 ✨",
   shippingFee: 1200, // $12.00
   freeShippingThreshold: 12000, // $120.00
-  paymentMethodEnabled: "cod",
+  paymentMethodEnabled: "review_whatsapp",
   stripeEnabled: false,
   razorpayEnabled: false,
-  contactEmail: "hello@beautifulcrochets.com",
+  contactEmail: "crochetsbeautiful@gmail.com",
+  whatsappNumber: "15550192834",
+  googleSheetUrl: "",
   socialLinks: {
     instagram: "https://instagram.com/beautifulcrochets",
     whatsapp: "https://wa.me/15550192834",
@@ -45,31 +49,53 @@ export const STATIC_GALLERY_IMAGES: { label: string; url: string }[] = [
 
 export const ORDER_STATUS_META: Record<
   string,
-  { label: string; badgeClass: string }
+  { label: string; badgeClass: string; description: string }
 > = {
-  pending: {
-    label: "Pending",
-    badgeClass: "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800",
+  in_review: {
+    label: "In Review",
+    badgeClass:
+      "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800",
+    description:
+      "Booked for studio review. Our team will verify availability and contact you on WhatsApp or email shortly.",
   },
-  paid: {
-    label: "Paid",
-    badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800",
+  accepted: {
+    label: "Accepted",
+    badgeClass:
+      "bg-emerald-100 text-emerald-900 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800",
+    description:
+      "Your order has been accepted by our atelier and queued for preparation.",
   },
   processing: {
-    label: "Crafting",
-    badgeClass: "bg-sky-100 text-sky-900 border-sky-200 dark:bg-sky-950/50 dark:text-sky-200 dark:border-sky-800",
+    label: "Crafting / Processing",
+    badgeClass:
+      "bg-sky-100 text-sky-900 border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800",
+    description:
+      "Our artisans are preparing, inspecting, and gift-wrapping your pieces.",
   },
   shipped: {
     label: "Shipped",
-    badgeClass: "bg-indigo-100 text-indigo-900 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-200 dark:border-indigo-800",
+    badgeClass:
+      "bg-indigo-100 text-indigo-900 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800",
+    description: "Your parcel has left the studio and is on its way to you.",
   },
   delivered: {
     label: "Delivered",
-    badgeClass: "bg-emerald-100 text-emerald-900 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800",
+    badgeClass:
+      "bg-emerald-100 text-emerald-900 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800",
+    description: "Delivered with care. Thank you for supporting handmade craft.",
+  },
+  declined: {
+    label: "Declined",
+    badgeClass:
+      "bg-rose-100 text-rose-900 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800",
+    description:
+      "We were unable to fulfill this request at the moment. Please reach out on WhatsApp for alternatives.",
   },
   cancelled: {
     label: "Cancelled",
-    badgeClass: "bg-rose-100 text-rose-900 border-rose-200 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-800",
+    badgeClass:
+      "bg-rose-100 text-rose-900 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800",
+    description: "This order was cancelled.",
   },
 };
 

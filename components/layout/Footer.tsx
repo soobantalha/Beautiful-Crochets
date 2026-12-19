@@ -12,11 +12,11 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5 space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="relative h-10 w-10 overflow-hidden rounded-2xl border border-[#E8C4A0]/30">
+            <div className="flex items-center gap-3.5">
+              <div className="relative h-12 w-12 overflow-hidden rounded-full border border-[#E8C4A0]/45 bg-[#FAF6F0]">
                 <Image
-                  src="/logo.svg"
-                  alt="Beautiful Crochets"
+                  src="/logo.jpg"
+                  alt="Beautiful Crochets Logo"
                   fill
                   className="object-cover"
                 />
@@ -26,7 +26,7 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
                   {BRAND.name}
                 </h3>
                 <p className="font-accent italic text-sm text-[#E8C4A0]">
-                  {BRAND.tagline}
+                  {BRAND.shortTagline}
                 </p>
               </div>
             </div>
@@ -185,14 +185,19 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
           </div>
         </div>
 
-        {/* Bottom signature bar */}
+        {/* Bottom signature bar with clickable Sooban Talha Technologies link */}
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-[#FAF6F0]/12 pt-8 text-xs text-[#FAF6F0]/65 sm:flex-row">
           <p>
             © {year} {BRAND.name}. All rights reserved.
           </p>
-          <p className="inline-flex items-center gap-2 rounded-full border border-[#E8C4A0]/25 bg-[#FAF6F0]/5 px-4 py-1.5 text-[#E8C4A0] font-medium tracking-wide">
-            Developed by {BRAND.developer}
-          </p>
+          <a
+            href={BRAND.developerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#E8C4A0]/30 bg-[#FAF6F0]/5 px-4 py-1.5 text-[#E8C4A0] font-medium tracking-wide transition-colors hover:border-[#E8C4A0] hover:bg-[#E8C4A0]/15 hover:text-white"
+          >
+            Developed by <span className="underline underline-offset-4">{BRAND.developer}</span>
+          </a>
         </div>
       </div>
     </footer>

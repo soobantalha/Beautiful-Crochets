@@ -4,13 +4,18 @@ import { checkoutSchema } from "@/lib/validators";
 import { getSiteSettings } from "@/lib/catalog";
 import { generateOrderNumber } from "@/lib/utils";
 import { sendEmail } from "@/lib/email";
+import {
+  sendOrderEmailViaSheet,
+  syncOrderToSheet,
+  trackSheetActivity,
+} from "@/lib/sheets";
 import type { Order, OrderItem, Product } from "@/types";
 
 export async function POST(request: Request) {
   const user = await verifyRequestUser(request);
   if (!user) {
     return NextResponse.json(
-      { error: "Please sign in with Google to place an order." },
+      { error: "Please sign in with Google to book an order." },
       { status: 401 }
     );
   }
@@ -29,13 +34,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = checkoutSchema.safeParse({
       shippingAddress: body.shippingAddress,
-      paymentMethod: body.paymentMethod || "cod",
+      paymentMethod: body.paymentMethod || "review_whatsapp",
       notes: body.notes || "",
     });
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || "Invalid checkout details" },
+        { error: parsed.error.issues[0]?.message || "Invalid order details" },
         { status: 400 }
       );
     }
@@ -49,7 +54,6 @@ export async function POST(request: Request) {
     const verifiedItems: OrderItem[] = [];
     let subtotal = 0;
 
-    // Verify prices and stock directly from Firestore
     const batch = adminDb.batch();
 
     for (const raw of rawItems) {
@@ -95,7 +99,10 @@ export async function POST(request: Request) {
     }
 
     if (verifiedItems.length === 0) {
-      return NextResponse.json({ error: "No valid items in order" }, { status: 400 });
+      return NextResponse.json(
+        { error: "No valid items in order" },
+        { status: 400 }
+      );
     }
 
     const shipping =
@@ -113,7 +120,7 @@ export async function POST(request: Request) {
       subtotal,
       shipping,
       total,
-      status: "pending",
+      status: "in_review",
       paymentMethod: parsed.data.paymentMethod,
       paymentStatus: "pending",
       shippingAddress: parsed.data.shippingAddress,
@@ -123,22 +130,65 @@ export async function POST(request: Request) {
     };
 
     batch.set(orderRef, orderData);
+    // Keep user phone synced
+    batch.set(
+      adminDb.collection("users").doc(user.uid),
+      {
+        phone: parsed.data.shippingAddress.phone,
+        updatedAt: now,
+      },
+      { merge: true }
+    );
     await batch.commit();
 
-    if (user.email) {
-      await sendEmail({
-        to: user.email,
-        subject: `Order Confirmed — ${orderNumber} | Beautiful Crochets`,
-        html: `
-          <div style="font-family: Georgia, serif; color: #2A211B; max-width: 560px; margin: 0 auto;">
-            <h2>Thank you for your Beautiful Crochets order, ${parsed.data.shippingAddress.fullName}!</h2>
-            <p>Your order <strong>${orderNumber}</strong> has been received and queued for our studio team.</p>
-            <p>Total: <strong>$${(total / 100).toFixed(2)}</strong> (${parsed.data.paymentMethod.toUpperCase()})</p>
-            <p style="color:#7A6A5C;">Handmade with love, crafted to last.</p>
-          </div>
-        `,
-      });
-    }
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL || "https://beautifulcrochets.vercel.app";
+    const statusUrl = `${siteUrl}/thank-you/${orderRef.id}`;
+    const itemsSummary = verifiedItems
+      .map((i) => `${i.qty}x ${i.title}`)
+      .join(", ");
+
+    // Non-blocking sync to Google Sheets + Free Email Notification
+    Promise.all([
+      syncOrderToSheet({
+        orderId: orderRef.id,
+        orderNumber,
+        userId: user.uid,
+        customerName: parsed.data.shippingAddress.fullName,
+        email: user.email,
+        phone: parsed.data.shippingAddress.phone,
+        itemsSummary,
+        totalDollars: Number((total / 100).toFixed(2)),
+        status: "in_review",
+        location: `${parsed.data.shippingAddress.city}, ${parsed.data.shippingAddress.country}`,
+        notes: parsed.data.notes || "",
+        updatedAt: now,
+      }),
+      trackSheetActivity({
+        userId: user.uid,
+        name: parsed.data.shippingAddress.fullName || user.name,
+        email: user.email,
+        phone: parsed.data.shippingAddress.phone,
+        role: user.role,
+        whatUsed: "Booked Order for Review",
+        orderId: orderNumber,
+        orderStatus: "in_review",
+      }),
+      user.email
+        ? sendOrderEmailViaSheet({
+            to: user.email,
+            subject: `Order Booked for Review — ${orderNumber} | Beautiful Crochets`,
+            message: `Dear ${parsed.data.shippingAddress.fullName},<br/><br/>Your order <strong>${orderNumber}</strong> (${itemsSummary}) has been <strong>booked for review</strong>.<br/><br/>Estimated Total: <strong>$${(total / 100).toFixed(2)}</strong><br/><br/>Once our studio accepts your order, we will reach out via WhatsApp (${parsed.data.shippingAddress.phone}) to finalize delivery & payment.<br/><br/>Track live status anytime: <a href="${statusUrl}">${statusUrl}</a>`,
+          })
+        : Promise.resolve(false),
+      user.email
+        ? sendEmail({
+            to: user.email,
+            subject: `Order Booked for Review — ${orderNumber} | Beautiful Crochets`,
+            html: `<p>Your order <strong>${orderNumber}</strong> has been booked for review. Track status at <a href="${statusUrl}">${statusUrl}</a>.</p>`,
+          })
+        : Promise.resolve({ sent: false }),
+    ]).catch(() => {});
 
     return NextResponse.json({
       order: { id: orderRef.id, ...orderData },
@@ -146,7 +196,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[/api/orders/create] Error:", error);
     return NextResponse.json(
-      { error: "Unable to create order" },
+      { error: "Unable to book order" },
       { status: 500 }
     );
   }

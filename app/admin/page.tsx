@@ -1,14 +1,24 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   AlertTriangle,
+  Check,
+  Clock,
   DollarSign,
+  ExternalLink,
+  FileSpreadsheet,
   Mail,
+  MessageCircle,
   Package,
+  Palette,
   Plus,
+  Settings,
+  Star,
   Users,
+  X,
 } from "lucide-react";
 import {
   Area,
@@ -18,6 +28,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { toast } from "sonner";
 import { useAuth } from "@/components/providers/AuthProvider";
 import type { Order, Product } from "@/types";
 import { formatDate, formatPrice } from "@/lib/utils";
@@ -29,82 +40,177 @@ interface OverviewData {
   kpis: {
     revenue: number;
     orders: number;
+    inReview: number;
+    accepted: number;
     customers: number;
     unreadMessages: number;
+    pendingReviews: number;
+    newCustomOrders: number;
   };
   chartData: { date: string; revenue: number }[];
+  inReviewOrders: Order[];
   recentOrders: Order[];
   lowStock: Product[];
+  googleSheetUrl: string;
 }
 
 export default function AdminDashboardPage() {
   const { getIdToken } = useAuth();
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [actingOrderId, setActingOrderId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const token = await getIdToken();
+      const res = await fetch("/api/admin/overview", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setData(json);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [getIdToken]);
 
   useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const token = await getIdToken();
-        const res = await fetch("/api/admin/overview", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (active) setData(json);
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
     load();
-    return () => {
-      active = false;
-    };
-  }, [getIdToken]);
+  }, [load]);
+
+  const handleDecision = async (
+    order: Order,
+    decision: "accepted" | "declined"
+  ) => {
+    let declineReason = "";
+    if (decision === "declined") {
+      const reason = window.prompt(
+        `Optional note for declining ${order.orderNumber} (shown to patron):`,
+        ""
+      );
+      if (reason === null) return;
+      declineReason = reason;
+    }
+
+    setActingOrderId(order.id);
+    try {
+      const token = await getIdToken();
+      const res = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          orderId: order.id,
+          status: decision,
+          declineReason,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to update order");
+
+      toast.success(
+        decision === "accepted"
+          ? `Order ${order.orderNumber} accepted & synced to Google Sheet!`
+          : `Order ${order.orderNumber} declined.`
+      );
+      load();
+    } catch {
+      toast.error("Could not update order");
+    } finally {
+      setActingOrderId(null);
+    }
+  };
 
   const kpis = [
     {
-      label: "Total Revenue",
+      label: "Confirmed Value",
       value: data ? formatPrice(data.kpis.revenue) : "$0",
+      sub: `${data?.kpis.accepted ?? 0} accepted / active`,
       icon: DollarSign,
     },
     {
-      label: "Orders",
+      label: "Orders In Review",
+      value: data ? String(data.kpis.inReview) : "0",
+      sub: "Awaiting Accept / Decline",
+      icon: Clock,
+      highlight: (data?.kpis.inReview || 0) > 0,
+    },
+    {
+      label: "Total Orders",
       value: data ? String(data.kpis.orders) : "0",
+      sub: `${data?.kpis.newCustomOrders ?? 0} new custom requests`,
       icon: Package,
     },
     {
-      label: "Registered Patrons",
+      label: "Active Patrons",
       value: data ? String(data.kpis.customers) : "0",
+      sub: `${data?.kpis.unreadMessages ?? 0} unread msgs · ${data?.kpis.pendingReviews ?? 0} reviews`,
       icon: Users,
-    },
-    {
-      label: "Unread Messages",
-      value: data ? String(data.kpis.unreadMessages) : "0",
-      icon: Mail,
     },
   ];
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--primary)]">
-            Studio Overview
-          </p>
-          <h1 className="font-display text-3xl font-medium">
-            Atelier Dashboard
-          </h1>
+      {/* Executive Hero Banner */}
+      <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 sm:p-8 shadow-luxury lg:flex-row lg:items-center">
+        <div className="flex items-center gap-4">
+          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#C08457]/40 bg-[#FAF6F0] shadow-sm">
+            <Image
+              src="/logo.jpg"
+              alt="Beautiful Crochets Seal"
+              fill
+              className="object-cover"
+            />
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
+              Executive Command Center
+            </p>
+            <h1 className="font-display text-2xl sm:text-3xl font-medium">
+              Beautiful Crochets Atelier
+            </h1>
+            <p className="text-xs text-[var(--muted)] mt-0.5">
+              Review incoming orders, message patrons on WhatsApp, manage
+              Cloudinary inventory & sync live with Google Sheets.
+            </p>
+          </div>
         </div>
-        <div className="flex gap-3">
-          <Button asChild variant="primary">
+
+        {/* Quick Control Strip */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button asChild variant="primary" size="sm">
             <Link href="/admin/products/new">
               <Plus className="h-4 w-4" />
               New Product
             </Link>
           </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/orders">
+              <Package className="h-4 w-4" />
+              Manage Orders
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/settings">
+              <Settings className="h-4 w-4" />
+              Settings
+            </Link>
+          </Button>
+          {data?.googleSheetUrl && (
+            <Button asChild variant="secondary" size="sm">
+              <a
+                href={data.googleSheetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FileSpreadsheet className="h-4 w-4" />
+                Open Google Sheet
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -123,24 +229,169 @@ export default function AdminDashboardPage() {
                 <kpi.icon className="h-4 w-4" />
               </div>
             </div>
-            <p className="mt-4 font-display text-3xl font-semibold">
+            <p className="mt-3 font-display text-3xl font-semibold">
               {loading ? "—" : kpi.value}
             </p>
+            <p className="mt-1 text-xs text-[var(--muted)]">{kpi.sub}</p>
           </div>
         ))}
       </div>
 
-      {/* 30-Day Revenue Chart */}
+      {/* Quick Action Cards */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Link
+          href="/admin/messages"
+          className="flex items-center justify-between rounded-2xl border border-[var(--border-warm)] bg-[var(--surface)] p-4 text-xs font-medium hover:border-[var(--primary)] transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            <Mail className="h-4 w-4 text-[var(--primary)]" />
+            Unread Inbox
+          </span>
+          <Badge>{data?.kpis.unreadMessages ?? 0}</Badge>
+        </Link>
+        <Link
+          href="/admin/custom-orders"
+          className="flex items-center justify-between rounded-2xl border border-[var(--border-warm)] bg-[var(--surface)] p-4 text-xs font-medium hover:border-[var(--primary)] transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            <Palette className="h-4 w-4 text-[var(--primary)]" />
+            Custom Requests
+          </span>
+          <Badge>{data?.kpis.newCustomOrders ?? 0}</Badge>
+        </Link>
+        <Link
+          href="/admin/reviews"
+          className="flex items-center justify-between rounded-2xl border border-[var(--border-warm)] bg-[var(--surface)] p-4 text-xs font-medium hover:border-[var(--primary)] transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            <Star className="h-4 w-4 text-[var(--primary)]" />
+            Pending Reviews
+          </span>
+          <Badge>{data?.kpis.pendingReviews ?? 0}</Badge>
+        </Link>
+        <Link
+          href="/admin/customers"
+          className="flex items-center justify-between rounded-2xl border border-[var(--border-warm)] bg-[var(--surface)] p-4 text-xs font-medium hover:border-[var(--primary)] transition-colors"
+        >
+          <span className="flex items-center gap-2">
+            <Users className="h-4 w-4 text-[var(--primary)]" />
+            Admins & Users
+          </span>
+          <Badge>{data?.kpis.customers ?? 0}</Badge>
+        </Link>
+      </div>
+
+      {/* Live Orders In Review Queue — One-Click Accept / Decline / WhatsApp */}
       <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 shadow-sm">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-medium">
-              30-Day Revenue ($ USD)
+              Orders Awaiting Review
             </h2>
             <p className="text-xs text-[var(--muted)]">
-              Daily order totals excluding cancelled orders
+              Accept or decline newly booked orders, or message the customer on
+              WhatsApp right away.
             </p>
           </div>
+          <Link
+            href="/admin/orders"
+            className="text-xs font-medium text-[var(--primary)] hover:underline"
+          >
+            All Orders →
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="h-28 rounded-2xl skeleton-warm" />
+        ) : !data?.inReviewOrders?.length ? (
+          <p className="py-8 text-center text-sm text-[var(--muted)]">
+            No orders awaiting review right now.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {data.inReviewOrders.map((ord) => {
+              const waDigits = (ord.shippingAddress?.phone || "").replace(
+                /\D/g,
+                ""
+              );
+              const busy = actingOrderId === ord.id;
+              return (
+                <div
+                  key={ord.id}
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)]/50 p-4 lg:flex-row lg:items-center"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-display text-base font-semibold">
+                        {ord.orderNumber}
+                      </span>
+                      <Badge className={ORDER_STATUS_META.in_review.badgeClass}>
+                        In Review
+                      </Badge>
+                      <span className="font-semibold text-sm">
+                        {formatPrice(ord.total)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--muted)]">
+                      <strong>{ord.shippingAddress?.fullName}</strong> ·{" "}
+                      {ord.shippingAddress?.phone} · {ord.userEmail} ·{" "}
+                      {ord.shippingAddress?.city}
+                    </p>
+                    <p className="text-xs text-[var(--text)]/80">
+                      {ord.items.map((i) => `${i.qty}× ${i.title}`).join(", ")}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {waDigits && (
+                      <Button asChild size="sm" variant="outline">
+                        <a
+                          href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
+                            `Hello ${ord.shippingAddress?.fullName}! This is Beautiful Crochets regarding your order ${ord.orderNumber}.`
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+                          WhatsApp
+                        </a>
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      disabled={busy}
+                      onClick={() => handleDecision(ord, "accepted")}
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      Accept
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      disabled={busy}
+                      onClick={() => handleDecision(ord, "declined")}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Decline
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* 30-Day Revenue Chart */}
+      <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 shadow-sm">
+        <div className="mb-6">
+          <h2 className="font-display text-xl font-medium">
+            30-Day Order Value ($ USD)
+          </h2>
+          <p className="text-xs text-[var(--muted)]">
+            Daily order totals excluding declined and cancelled bookings
+          </p>
         </div>
         <div className="h-72 w-full">
           {loading ? (
@@ -200,13 +451,13 @@ export default function AdminDashboardPage() {
           </div>
           {!data?.recentOrders?.length ? (
             <p className="py-8 text-center text-sm text-[var(--muted)]">
-              No orders placed yet.
+              No orders booked yet.
             </p>
           ) : (
             <div className="divide-y divide-[var(--border-warm)]">
               {data.recentOrders.map((ord) => {
                 const meta =
-                  ORDER_STATUS_META[ord.status] || ORDER_STATUS_META.pending;
+                  ORDER_STATUS_META[ord.status] || ORDER_STATUS_META.in_review;
                 return (
                   <div
                     key={ord.id}

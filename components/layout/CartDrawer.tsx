@@ -57,7 +57,6 @@ export function CartDrawer({
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
             className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col border-l border-[var(--border-warm)] bg-[var(--surface)] shadow-2xl"
           >
-            {/* Header */}
             <div className="flex items-center justify-between border-b border-[var(--border-warm)] px-6 py-5">
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className="h-5 w-5 text-[var(--primary)]" />
@@ -75,7 +74,6 @@ export function CartDrawer({
               </button>
             </div>
 
-            {/* Free shipping meter */}
             {items.length > 0 && (
               <div className="border-b border-[var(--border-warm)] bg-[var(--bg)]/60 px-6 py-3.5">
                 <p className="text-xs font-medium text-[var(--text)]">
@@ -92,7 +90,6 @@ export function CartDrawer({
               </div>
             )}
 
-            {/* Items */}
             <div className="flex-1 overflow-y-auto px-6 py-5">
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
@@ -191,18 +188,17 @@ export function CartDrawer({
               )}
             </div>
 
-            {/* Footer */}
             {items.length > 0 && (
               <div className="border-t border-[var(--border-warm)] bg-[var(--surface)] px-6 py-5 space-y-4">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-[var(--muted)]">Subtotal</span>
+                  <span className="text-[var(--muted)]">Estimated Subtotal</span>
                   <span className="font-display text-xl font-semibold">
                     {formatPrice(subtotal)}
                   </span>
                 </div>
                 <p className="text-xs text-[var(--muted)]">
-                  Shipping & gift notes finalized at checkout. Cash on Delivery
-                  available.
+                  Book your order for studio review — WhatsApp & payment
+                  details confirmed after acceptance.
                 </p>
                 <Button
                   type="button"
@@ -211,7 +207,7 @@ export function CartDrawer({
                   className="w-full"
                   onClick={handleCheckout}
                 >
-                  {user ? "Proceed to Checkout" : "Sign In & Checkout"}
+                  {user ? "Book Order for Review" : "Sign In & Book Order"}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>

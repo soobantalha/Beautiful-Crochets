@@ -13,7 +13,6 @@ export function Hero() {
 
   return (
     <section className="relative isolate overflow-hidden bg-[#2A211B] text-[#FAF6F0]">
-      {/* Full-bleed background */}
       <div className="absolute inset-0 -z-10">
         <Image
           src="/hero/hero-main.svg"
@@ -68,7 +67,7 @@ export function Hero() {
             <Sparkles className="h-3.5 w-3.5" />
             {displayGreetingName
               ? `Welcome back, ${displayGreetingName}`
-              : "Small-Batch Artisan Crochet"}
+              : "Crafted Beyond the Ordinary"}
           </div>
 
           <h1 className="font-display text-5xl font-medium tracking-tight leading-[1.03] text-[#FAF6F0] sm:text-6xl lg:text-7xl">
@@ -109,9 +108,9 @@ export function Hero() {
           <div className="flex flex-wrap items-center gap-8 pt-6 text-xs uppercase tracking-[0.2em] text-[#E8C4A0]/80">
             <span>100% Organic Fibers</span>
             <span>·</span>
-            <span>Small-Batch Studio</span>
+            <span>Booked for Personal Review</span>
             <span>·</span>
-            <span>Cash on Delivery</span>
+            <span>WhatsApp Studio Concierge</span>
           </div>
         </motion.div>
       </div>

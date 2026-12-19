@@ -5,9 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
-  Banknote,
-  CreditCard,
   Lock,
+  MessageCircle,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -19,8 +18,8 @@ import { z } from "zod";
 import { shippingAddressSchema } from "@/lib/validators";
 import { useCartStore } from "@/stores/cartStore";
 import { useAuth } from "@/components/providers/AuthProvider";
-import { formatPrice, cn } from "@/lib/utils";
-import type { PaymentMethod, SiteSettings } from "@/types";
+import { formatPrice } from "@/lib/utils";
+import type { SiteSettings } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 
@@ -31,7 +30,6 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
   const { user, profile, loading, signIn, getIdToken } = useAuth();
   const { items, clearCart } = useCartStore();
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -94,11 +92,11 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
             <Lock className="h-6 w-6" />
           </div>
           <h1 className="font-display text-3xl font-medium">
-            Sign In to Complete Checkout
+            Sign In to Book Your Order
           </h1>
           <p className="text-sm text-[var(--muted)]">
-            We use one-tap Google Sign-In so you can track your handmade order
-            timeline and manage delivery addresses securely.
+            Sign in with Google so your order ID is saved to your profile and
+            you can track live review & acceptance updates.
           </p>
           <Button
             type="button"
@@ -123,7 +121,7 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
             Your Atelier Bag is Empty
           </h1>
           <p className="text-sm text-[var(--muted)]">
-            Add a handcrafted crochet piece before proceeding to checkout.
+            Add a handcrafted crochet piece before booking an order.
           </p>
           <Button asChild variant="primary" size="lg">
             <Link href="/shop">Browse the Collection</Link>
@@ -152,51 +150,51 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
         body: JSON.stringify({
           items,
           shippingAddress,
-          paymentMethod,
+          paymentMethod: "review_whatsapp",
           notes,
         }),
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Order placement failed");
+      if (!res.ok) throw new Error(data.error || "Order booking failed");
 
       clearCart();
-      toast.success("Order placed! Thank you for supporting handmade craft.");
+      toast.success("Order booked for review!");
       router.push(`/thank-you/${data.order.id}`);
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Could not place order"
+        err instanceof Error ? err.message : "Could not book order"
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  const stripeOn =
-    settings.stripeEnabled || settings.paymentMethodEnabled === "stripe";
-  const razorpayOn =
-    settings.razorpayEnabled || settings.paymentMethodEnabled === "razorpay";
-
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
-          Atelier Checkout
+          Atelier Order Booking
         </p>
         <h1 className="mt-2 font-display text-4xl font-medium">
-          Finalize Your Order
+          Book Your Order for Review
         </h1>
+        <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
+          No upfront online payment or card required. Once our studio reviews
+          and accepts your order, our team contacts you via WhatsApp or email
+          to coordinate payment and delivery.
+        </p>
       </div>
 
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 gap-10 lg:grid-cols-12"
       >
-        {/* Left: Shipping & Payment */}
+        {/* Left: Contact & Shipping */}
         <div className="lg:col-span-7 space-y-8">
           <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 sm:p-8 shadow-sm space-y-5">
             <h2 className="font-display text-2xl font-medium">
-              Shipping Destination
+              Contact & Delivery Details
             </h2>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -210,8 +208,12 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="phone">Phone Number</Label>
-                <Input id="phone" {...register("phone")} />
+                <Label htmlFor="phone">WhatsApp / Phone Number *</Label>
+                <Input
+                  id="phone"
+                  placeholder="+92 300 1234567 / +1 555..."
+                  {...register("phone")}
+                />
                 {errors.phone && (
                   <p className="text-xs text-[var(--error)]">
                     {errors.phone.message}
@@ -220,11 +222,18 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
               </div>
             </div>
 
+            <div className="rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)]/60 px-4 py-3 text-xs text-[var(--muted)] flex items-center gap-2.5">
+              <MessageCircle className="h-4 w-4 shrink-0 text-[var(--primary)]" />
+              <span>
+                Signed in email: <strong className="text-[var(--text)]">{user.email}</strong>. Our admin primarily confirms orders on your WhatsApp number above.
+              </span>
+            </div>
+
             <div className="space-y-1.5">
               <Label htmlFor="line1">Street Address</Label>
               <Input
                 id="line1"
-                placeholder="Apartment, street, building"
+                placeholder="House / apartment, street, area"
                 {...register("line1")}
               />
               {errors.line1 && (
@@ -277,96 +286,26 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
             </div>
           </div>
 
-          {/* Payment Method */}
+          {/* Review & WhatsApp Concierge Note */}
           <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 sm:p-8 shadow-sm space-y-4">
             <h2 className="font-display text-2xl font-medium">
-              Payment Preference
+              Atelier Review & Notes
             </h2>
-
-            <div className="space-y-3">
-              <button
-                type="button"
-                onClick={() => setPaymentMethod("cod")}
-                className={cn(
-                  "flex w-full items-center justify-between rounded-2xl border p-4 text-left transition-all cursor-pointer",
-                  paymentMethod === "cod"
-                    ? "border-[#C08457] bg-[#C08457]/10 ring-1 ring-[#C08457]"
-                    : "border-[var(--border-warm)]"
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <Banknote className="h-5 w-5 text-[var(--primary)]" />
-                  <div>
-                    <p className="text-sm font-semibold">
-                      Cash on Delivery (COD)
-                    </p>
-                    <p className="text-xs text-[var(--muted)]">
-                      Pay in cash upon parcel arrival. Zero card fees.
-                    </p>
-                  </div>
-                </div>
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
-                  Default
-                </span>
-              </button>
-
-              {stripeOn && (
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod("stripe")}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-2xl border p-4 text-left transition-all cursor-pointer",
-                    paymentMethod === "stripe"
-                      ? "border-[#C08457] bg-[#C08457]/10 ring-1 ring-[#C08457]"
-                      : "border-[var(--border-warm)]"
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    <CreditCard className="h-5 w-5 text-[var(--primary)]" />
-                    <div>
-                      <p className="text-sm font-semibold">
-                        Card Payment (Stripe)
-                      </p>
-                      <p className="text-xs text-[var(--muted)]">
-                        Enabled in studio settings.
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              )}
-
-              {razorpayOn && (
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod("razorpay")}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-2xl border p-4 text-left transition-all cursor-pointer",
-                    paymentMethod === "razorpay"
-                      ? "border-[#C08457] bg-[#C08457]/10 ring-1 ring-[#C08457]"
-                      : "border-[var(--border-warm)]"
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    <CreditCard className="h-5 w-5 text-[var(--primary)]" />
-                    <div>
-                      <p className="text-sm font-semibold">Razorpay</p>
-                      <p className="text-xs text-[var(--muted)]">
-                        Enabled in studio settings.
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              )}
+            <div className="rounded-2xl border border-[#C08457]/35 bg-[#C08457]/10 p-4 text-xs leading-relaxed text-[var(--text)]">
+              <strong>How booking works:</strong> Your order enters{" "}
+              <em>In Review</em> immediately. Once our team reviews yarn stock
+              and accepts your order, we coordinate payment & courier directly
+              with you via WhatsApp or email.
             </div>
 
-            <div className="space-y-1.5 pt-2">
+            <div className="space-y-1.5 pt-1">
               <Label htmlFor="order-notes">
-                Gift Note or Delivery Instructions (Optional)
+                Gift Note, Color Preference, or Delivery Notes (Optional)
               </Label>
               <Textarea
                 id="order-notes"
                 rows={3}
-                placeholder="Include a handwritten note on our linen card..."
+                placeholder="Include a handwritten note or preferred WhatsApp contact hours..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
@@ -410,11 +349,11 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
 
             <div className="space-y-2.5 border-t border-[var(--border-warm)] pt-4 text-sm">
               <div className="flex justify-between text-[var(--muted)]">
-                <span>Subtotal</span>
+                <span>Estimated Subtotal</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
               <div className="flex justify-between text-[var(--muted)]">
-                <span>Studio Shipping</span>
+                <span>Estimated Shipping</span>
                 <span>
                   {shipping === 0 ? (
                     <span className="text-[var(--success)] font-medium">
@@ -426,7 +365,7 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
                 </span>
               </div>
               <div className="flex justify-between border-t border-[var(--border-warm)] pt-3 font-display text-xl font-semibold">
-                <span>Total</span>
+                <span>Estimated Total</span>
                 <span>{formatPrice(total)}</span>
               </div>
             </div>
@@ -439,12 +378,12 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
               className="w-full"
             >
               <Sparkles className="h-4 w-4" />
-              {submitting ? "Confirming Order..." : "Place Order"}
+              {submitting ? "Booking Order..." : "Book Order for Review"}
             </Button>
 
             <div className="flex items-center justify-center gap-2 text-xs text-[var(--muted)]">
               <ShieldCheck className="h-4 w-4 text-[var(--primary)]" />
-              <span>Authenticated via Google · Linen Gift Wrap Included</span>
+              <span>No Upfront Payment · WhatsApp Confirmation</span>
             </div>
           </div>
         </div>

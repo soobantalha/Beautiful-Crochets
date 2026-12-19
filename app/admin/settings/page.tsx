@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { ExternalLink, FileSpreadsheet } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { DEFAULT_SITE_SETTINGS } from "@/lib/constants";
@@ -66,7 +67,7 @@ export default function AdminSettingsPage() {
     <div className="space-y-6 max-w-3xl">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--primary)]">
-          Configuration
+          Full Studio Controls
         </p>
         <h1 className="font-display text-3xl font-medium">Site Settings</h1>
       </div>
@@ -122,7 +123,7 @@ export default function AdminSettingsPage() {
         </div>
 
         <div className="space-y-3 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)]/50 p-4">
-          <Label htmlFor="s-pay">Default Payment Gateway</Label>
+          <Label htmlFor="s-pay">Order Settlement Mode (Admin Controlled)</Label>
           <select
             id="s-pay"
             value={settings.paymentMethodEnabled}
@@ -134,9 +135,12 @@ export default function AdminSettingsPage() {
             }
             className="flex h-11 w-full rounded-2xl border border-[var(--border-warm)] bg-[var(--surface)] px-4 text-sm"
           >
-            <option value="cod">Cash on Delivery (COD — Free Default)</option>
-            <option value="stripe">Stripe (Requires API keys in env)</option>
-            <option value="razorpay">Razorpay (Requires API keys in env)</option>
+            <option value="review_whatsapp">
+              Book for Review → Admin Coordinates via WhatsApp (Default)
+            </option>
+            <option value="cod">Cash on Delivery (Handled After Review)</option>
+            <option value="stripe">Stripe (Requires API keys)</option>
+            <option value="razorpay">Razorpay (Requires API keys)</option>
           </select>
 
           <div className="flex flex-wrap gap-6 pt-2">
@@ -161,16 +165,63 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="s-email">Contact Email</Label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="s-email">Contact Email</Label>
+            <Input
+              id="s-email"
+              type="email"
+              value={settings.contactEmail}
+              onChange={(e) =>
+                setSettings({ ...settings, contactEmail: e.target.value })
+              }
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="s-wa-num">Studio WhatsApp Number (Digits)</Label>
+            <Input
+              id="s-wa-num"
+              placeholder="e.g. 923001234567"
+              value={settings.whatsappNumber || ""}
+              onChange={(e) =>
+                setSettings({ ...settings, whatsappNumber: e.target.value })
+              }
+            />
+          </div>
+        </div>
+
+        {/* Google Sheet quick-open URL */}
+        <div className="space-y-2 rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)]/50 p-4">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="s-sheet" className="flex items-center gap-1.5">
+              <FileSpreadsheet className="h-3.5 w-3.5 text-[var(--primary)]" />
+              Google Sheet Direct View URL (Admin Quick Shortcut)
+            </Label>
+            {settings.googleSheetUrl && (
+              <a
+                href={settings.googleSheetUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline"
+              >
+                Open Sheet
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
           <Input
-            id="s-email"
-            type="email"
-            value={settings.contactEmail}
+            id="s-sheet"
+            placeholder="https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+            value={settings.googleSheetUrl || ""}
             onChange={(e) =>
-              setSettings({ ...settings, contactEmail: e.target.value })
+              setSettings({ ...settings, googleSheetUrl: e.target.value })
             }
           />
+          <p className="text-[11px] text-[var(--muted)]">
+            Live data syncing uses the single{" "}
+            <code className="font-mono">GOOGLE_SHEET_WEBHOOK_URL</code>{" "}
+            environment variable in Vercel / <code className="font-mono">.env.local</code>.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -191,7 +242,7 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="s-wa">WhatsApp URL</Label>
+            <Label htmlFor="s-wa">WhatsApp Link</Label>
             <Input
               id="s-wa"
               value={settings.socialLinks.whatsapp}

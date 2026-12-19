@@ -20,12 +20,32 @@ export default function TermsPage() {
           hallmark of authentic handcraft and not manufacturing defects.
         </p>
         <p>
-          Custom commission timelines are agreed upon prior to crafting. Cash on
-          Delivery (COD) orders are confirmed via email or WhatsApp before
-          dispatch.
+          <strong>Order Booking & Studio Review:</strong> Submitting an order
+          on {BRAND.name} books your request in <em>In Review</em> status with
+          no upfront payment required on the website. Our atelier team reviews
+          yarn availability and either <strong>Accepts</strong> or{" "}
+          <strong>Declines</strong> your order. Upon acceptance, payment terms
+          and courier delivery are coordinated directly with you via WhatsApp or
+          email ({BRAND.supportEmail}).
         </p>
         <p>
-          Platform engineering and design architecture by {BRAND.developer}.
+          <strong>Operational Records:</strong> By using this website, you
+          acknowledge that active user identifiers, name, contact details,
+          visited pages/features, and order references are recorded in our
+          private Firebase & Google Sheets operational systems strictly to
+          deliver and support your orders, as detailed in our Privacy Policy.
+        </p>
+        <p>
+          Platform engineering and design architecture by{" "}
+          <a
+            href={BRAND.developerUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[var(--primary)] underline underline-offset-4"
+          >
+            {BRAND.developer}
+          </a>
+          .
         </p>
       </div>
     </div>
