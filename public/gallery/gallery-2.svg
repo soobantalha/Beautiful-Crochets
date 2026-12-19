@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+    <rect width="600" height="600" fill="#6B4E3D"/>
+    <circle cx="300" cy="280" r="165" stroke="#FAF6F0" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
+    <circle cx="300" cy="280" r="110" fill="#FAF6F0" fill-opacity="0.1" stroke="#FAF6F0" stroke-width="2"/>
+    <path d="M180 280 Q300 180 420 280 Q300 380 180 280 Z" stroke="#FAF6F0" stroke-width="2"/>
+    <text x="300" y="515" text-anchor="middle" font-family="sans-serif" font-size="16" letter-spacing="4" fill="#FAF6F0">NATURAL DYED YARN</text>
+  </svg>

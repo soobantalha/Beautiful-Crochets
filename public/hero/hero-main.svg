@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="1600" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2A211B"/>
+      <stop offset="55%" stop-color="#4A3528"/>
+      <stop offset="100%" stop-color="#6B4E3D"/>
+    </linearGradient>
+    <radialGradient id="warmGlow" cx="65%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#E8C4A0" stop-opacity="0.35"/>
+      <stop offset="60%" stop-color="#C08457" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#2A211B" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="knitWeave" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M0 30 Q15 10 30 30 T60 30" stroke="#E8C4A0" stroke-opacity="0.10" stroke-width="2" fill="none"/>
+      <path d="M0 60 Q15 40 30 60 T60 60" stroke="#D9A67A" stroke-opacity="0.08" stroke-width="2" fill="none"/>
+      <path d="M30 0 Q45 20 30 40 T30 60" stroke="#FAF6F0" stroke-opacity="0.06" stroke-width="1.5" fill="none"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#heroBg)"/>
+  <rect width="1600" height="1000" fill="url(#knitWeave)"/>
+  <rect width="1600" height="1000" fill="url(#warmGlow)"/>
+  <!-- Sculptural crochet rosette motif -->
+  <g transform="translate(1080 500)" opacity="0.92">
+    <circle r="310" fill="#FAF6F0" fill-opacity="0.04" stroke="#E8C4A0" stroke-opacity="0.28" stroke-width="1.5"/>
+    <circle r="245" fill="#C08457" fill-opacity="0.16" stroke="#E8C4A0" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="10 8"/>
+    <circle r="185" fill="#FAF6F0" fill-opacity="0.08" stroke="#D9A67A" stroke-width="2.5"/>
+    <g stroke="#E8C4A0" stroke-width="2.2" stroke-opacity="0.72">
+      <circle cx="0" cy="-140" r="46" fill="#C08457" fill-opacity="0.22"/>
+      <circle cx="121" cy="-70" r="46" fill="#C08457" fill-opacity="0.22"/>
+      <circle cx="121" cy="70" r="46" fill="#C08457" fill-opacity="0.22"/>
+      <circle cx="0" cy="140" r="46" fill="#C08457" fill-opacity="0.22"/>
+      <circle cx="-121" cy="70" r="46" fill="#C08457" fill-opacity="0.22"/>
+      <circle cx="-121" cy="-70" r="46" fill="#C08457" fill-opacity="0.22"/>
+    </g>
+    <circle r="76" fill="#E8C4A0" fill-opacity="0.25" stroke="#FAF6F0" stroke-opacity="0.6" stroke-width="2"/>
+    <circle r="34" fill="#C08457"/>
+  </g>
+  <!-- Flowing yarn strand -->
+  <path d="M-40 820 C 260 660, 520 940, 820 760 C 1080 600, 1280 780, 1640 620" stroke="#E8C4A0" stroke-opacity="0.35" stroke-width="3" fill="none"/>
+  <path d="M-40 850 C 280 690, 540 970, 840 790 C 1100 630, 1300 810, 1640 650" stroke="#C08457" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
+  <rect width="800" height="960" fill="#F5EAE2"/>
+  <circle cx="400" cy="440" r="290" fill="#FFFFFF" fill-opacity="0.48"/>
+  
+      <path d="M270 430 L530 430 L450 690 L350 690 Z" fill="#EFE4D6" stroke="#9D4B3B" stroke-width="2.5"/>
+      <circle cx="345" cy="340" r="64" fill="#D9A67A" stroke="#9D4B3B" stroke-width="2.5"/>
+      <circle cx="455" cy="335" r="68" fill="#9D4B3B" fill-opacity="0.72" stroke="#9D4B3B" stroke-width="2.5"/>
+      <circle cx="400" cy="270" r="62" fill="#E8C4A0" stroke="#9D4B3B" stroke-width="2.5"/>
+      <circle cx="400" cy="385" r="56" fill="#D9A67A" stroke="#9D4B3B" stroke-width="2.5"/>
+      <path d="M360 480 Q400 520 440 480" stroke="#9D4B3B" stroke-width="4" fill="none"/>
+    
+  <text x="400" y="830" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#2A211B">Velvet Rose Bouquet</text>
+  <text x="400" y="868" text-anchor="middle" font-family="sans-serif" font-size="14" letter-spacing="3" fill="#7A6A5C">EVERLASTING BOTANICALS</text>
+</svg>

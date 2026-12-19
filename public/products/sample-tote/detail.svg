@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
+  <rect width="800" height="960" fill="#EADBC9"/>
+  <circle cx="400" cy="440" r="290" fill="#FFFFFF" fill-opacity="0.48"/>
+  
+      <path d="M290 270 C290 150, 510 150, 510 270" stroke="#C08457" stroke-width="18" stroke-linecap="round" fill="none"/>
+      <rect x="220" y="265" width="360" height="390" rx="34" fill="#E8C4A0" stroke="#C08457" stroke-width="3"/>
+      <circle cx="400" cy="460" r="115" fill="#FAF6F0" fill-opacity="0.65" stroke="#C08457" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <circle cx="400" cy="460" r="65" fill="#C08457" fill-opacity="0.38"/>
+      <circle cx="400" cy="460" r="24" fill="#C08457"/>
+    
+  <text x="400" y="830" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#2A211B">Sunburst Market Tote</text>
+  <text x="400" y="868" text-anchor="middle" font-family="sans-serif" font-size="14" letter-spacing="3" fill="#7A6A5C">CLOSE-UP STITCH TEXTURE</text>
+</svg>

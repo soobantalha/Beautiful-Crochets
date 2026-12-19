@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 960" fill="none">
+  <rect width="800" height="960" fill="#EADBC9"/>
+  <circle cx="400" cy="440" r="290" fill="#FFFFFF" fill-opacity="0.48"/>
+  
+      <path d="M210 260 Q400 350 590 260 L530 620 Q400 680 270 620 Z" fill="#FAF6F0" stroke="#C08457" stroke-width="3"/>
+      <circle cx="400" cy="440" r="90" fill="none" stroke="#C08457" stroke-width="2" stroke-dasharray="6 6"/>
+    
+  <text x="400" y="830" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#2A211B">Seraphina Lace Shawl</text>
+  <text x="400" y="868" text-anchor="middle" font-family="sans-serif" font-size="14" letter-spacing="3" fill="#7A6A5C">CLOSE-UP STITCH TEXTURE</text>
+</svg>

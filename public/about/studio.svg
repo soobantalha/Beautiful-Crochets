@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100" fill="none">
+  <rect width="900" height="1100" fill="#EFE4D6"/>
+  <rect x="60" y="60" width="780" height="980" rx="48" fill="#FAF6F0" stroke="#D9A67A" stroke-opacity="0.5" stroke-width="2"/>
+  <circle cx="450" cy="430" r="220" fill="#E8C4A0" fill-opacity="0.45"/>
+  <circle cx="450" cy="430" r="165" fill="#C08457" fill-opacity="0.28" stroke="#6B4E3D" stroke-width="2" stroke-dasharray="8 6"/>
+  <path d="M290 430 Q450 260 610 430 Q450 600 290 430 Z" fill="#C08457" fill-opacity="0.35" stroke="#2A211B" stroke-width="2"/>
+  <path d="M350 760 C410 710, 490 810, 560 750" stroke="#6B4E3D" stroke-width="3" stroke-linecap="round"/>
+  <text x="450" y="880" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#2A211B">ATELIER &amp; LOOM</text>
+  <text x="450" y="925" text-anchor="middle" font-family="sans-serif" font-size="18" letter-spacing="4" fill="#7A6A5C">SLOW HANDMADE CRAFT</text>
+</svg>

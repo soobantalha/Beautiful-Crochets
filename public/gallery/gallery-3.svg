@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+    <rect width="600" height="600" fill="#D9A67A"/>
+    <circle cx="300" cy="280" r="165" stroke="#2A211B" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
+    <circle cx="300" cy="280" r="110" fill="#2A211B" fill-opacity="0.1" stroke="#2A211B" stroke-width="2"/>
+    <path d="M180 280 Q300 180 420 280 Q300 380 180 280 Z" stroke="#2A211B" stroke-width="2"/>
+    <text x="300" y="515" text-anchor="middle" font-family="sans-serif" font-size="16" letter-spacing="4" fill="#2A211B">SLOW ATELIER</text>
+  </svg>
