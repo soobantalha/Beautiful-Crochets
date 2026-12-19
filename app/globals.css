@@ -14,9 +14,9 @@
   --color-success: #4A7C59;
   --color-error: #B23A3A;
 
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
-  --font-accent: var(--font-cormorant), Georgia, serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-accent: "Cormorant Garamond", Georgia, serif;
 }
 
 :root {
