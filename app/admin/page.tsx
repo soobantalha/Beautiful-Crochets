@@ -15,7 +15,6 @@ import {
   Package,
   Palette,
   Plus,
-  Settings,
   Star,
   Type,
   Users,
