@@ -1,10 +1,5 @@
 import { adminDb, isAdminConfigured } from "@/lib/firebase/admin";
-import { DEFAULT_SITE_SETTINGS } from "@/lib/constants";
-import {
-  SEED_CATEGORIES,
-  SEED_PRODUCTS,
-  SEED_REVIEWS,
-} from "@/lib/seed-data";
+import { DEFAULT_SITE_CONTENT, DEFAULT_SITE_SETTINGS } from "@/lib/constants";
 import type { Category, Product, Review, SiteSettings } from "@/types";
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -15,7 +10,19 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   try {
     const snap = await adminDb.collection("settings").doc("site").get();
     if (!snap.exists) return DEFAULT_SITE_SETTINGS;
-    return { ...DEFAULT_SITE_SETTINGS, ...(snap.data() as Partial<SiteSettings>) };
+    const raw = snap.data() as Partial<SiteSettings>;
+    return {
+      ...DEFAULT_SITE_SETTINGS,
+      ...raw,
+      socialLinks: {
+        ...DEFAULT_SITE_SETTINGS.socialLinks,
+        ...(raw.socialLinks || {}),
+      },
+      content: {
+        ...DEFAULT_SITE_CONTENT,
+        ...(raw.content || {}),
+      },
+    };
   } catch (error) {
     console.error("[Catalog] Failed to load site settings:", error);
     return DEFAULT_SITE_SETTINGS;
@@ -24,19 +31,19 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 
 export async function getCategories(): Promise<Category[]> {
   if (!isAdminConfigured || !adminDb) {
-    return SEED_CATEGORIES;
+    return [];
   }
 
   try {
     const snap = await adminDb.collection("categories").orderBy("name").get();
-    if (snap.empty) return SEED_CATEGORIES;
+    if (snap.empty) return [];
     return snap.docs.map((doc) => ({
       id: doc.id,
       ...(doc.data() as Omit<Category, "id">),
     }));
   } catch (error) {
     console.error("[Catalog] Failed to load categories:", error);
-    return SEED_CATEGORIES;
+    return [];
   }
 }
 
@@ -48,24 +55,12 @@ export async function getProducts(options?: {
   const { activeOnly = true, featuredOnly = false, category } = options || {};
 
   if (!isAdminConfigured || !adminDb) {
-    return SEED_PRODUCTS.filter((p) => {
-      if (activeOnly && !p.isActive) return false;
-      if (featuredOnly && !p.featured) return false;
-      if (category && p.category !== category) return false;
-      return true;
-    });
+    return [];
   }
 
   try {
     const snap = await adminDb.collection("products").get();
-    if (snap.empty) {
-      return SEED_PRODUCTS.filter((p) => {
-        if (activeOnly && !p.isActive) return false;
-        if (featuredOnly && !p.featured) return false;
-        if (category && p.category !== category) return false;
-        return true;
-      });
-    }
+    if (snap.empty) return [];
 
     const items = snap.docs.map((doc) => ({
       id: doc.id,
@@ -82,13 +77,13 @@ export async function getProducts(options?: {
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   } catch (error) {
     console.error("[Catalog] Failed to load products:", error);
-    return SEED_PRODUCTS;
+    return [];
   }
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   if (!isAdminConfigured || !adminDb) {
-    return SEED_PRODUCTS.find((p) => p.slug === slug) || null;
+    return null;
   }
 
   try {
@@ -98,9 +93,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
       .limit(1)
       .get();
 
-    if (snap.empty) {
-      return SEED_PRODUCTS.find((p) => p.slug === slug) || null;
-    }
+    if (snap.empty) return null;
 
     const doc = snap.docs[0];
     return {
@@ -109,36 +102,32 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     };
   } catch (error) {
     console.error("[Catalog] Failed to load product by slug:", error);
-    return SEED_PRODUCTS.find((p) => p.slug === slug) || null;
+    return null;
   }
 }
 
-export async function getApprovedReviews(productId: string): Promise<Review[]> {
+export async function getApprovedReviews(productId?: string): Promise<Review[]> {
   if (!isAdminConfigured || !adminDb) {
-    return SEED_REVIEWS.filter((r) => r.productId === productId && r.isApproved);
+    return [];
   }
 
   try {
     const snap = await adminDb
       .collection("reviews")
-      .where("productId", "==", productId)
       .where("isApproved", "==", true)
       .get();
 
-    if (snap.empty) {
-      return SEED_REVIEWS.filter(
-        (r) => r.productId === productId && r.isApproved
-      );
-    }
+    if (snap.empty) return [];
 
     return snap.docs
       .map((doc) => ({
         id: doc.id,
         ...(doc.data() as Omit<Review, "id">),
       }))
+      .filter((r) => (!productId ? true : r.productId === productId))
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   } catch (error) {
     console.error("[Catalog] Failed to load reviews:", error);
-    return SEED_REVIEWS.filter((r) => r.productId === productId && r.isApproved);
+    return [];
   }
 }

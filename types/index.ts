@@ -33,8 +33,8 @@ export interface Product {
   title: string;
   description: string;
   longDescription: string;
-  price: number; // in cents
-  compareAtPrice?: number | null; // in cents
+  price?: number | null; // optional, in paise (INR)
+  compareAtPrice?: number | null; // optional, in paise (INR)
   stock: number;
   sku: string;
   category: string; // category slug
@@ -67,14 +67,14 @@ export type OrderStatus =
   | "declined"
   | "cancelled";
 
-export type PaymentMethod = "review_whatsapp" | "cod" | "stripe" | "razorpay";
+export type PaymentMethod = "review_instagram" | "cod" | "stripe" | "razorpay";
 export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 
 export interface OrderItem {
   productId: string;
   slug?: string;
   title: string;
-  price: number; // cents
+  price?: number | null; // optional, paise
   qty: number;
   image: string;
 }
@@ -84,10 +84,12 @@ export interface Order {
   orderNumber: string;
   userId: string;
   userEmail?: string;
+  instagramHandle?: string;
   items: OrderItem[];
-  subtotal: number; // cents
-  shipping: number; // cents
-  total: number; // cents
+  subtotal: number; // paise
+  shipping: number; // paise
+  total: number; // paise
+  hasUnpricedItems?: boolean;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
@@ -120,6 +122,7 @@ export interface CustomOrder {
   name: string;
   email: string;
   phone?: string;
+  instagramHandle?: string;
   productType: string;
   colors: string[];
   size: string;
@@ -133,7 +136,7 @@ export interface CustomOrder {
 
 export interface Review {
   id: string;
-  productId: string;
+  productId: string; // product id or "general"
   productTitle?: string;
   userId: string;
   userName: string;
@@ -150,21 +153,66 @@ export interface NewsletterSubscriber {
   createdAt: string;
 }
 
+export interface SiteContent {
+  heroBadge: string;
+  heroTitleStart: string;
+  heroTitleAccent: string;
+  heroTitleEnd: string;
+  heroSubtitle: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  heroHighlight1: string;
+  heroHighlight2: string;
+  heroHighlight3: string;
+  pillar1Title: string;
+  pillar1Desc: string;
+  pillar2Title: string;
+  pillar2Desc: string;
+  pillar3Title: string;
+  pillar3Desc: string;
+  woolLabel: string;
+  woolHeading: string;
+  woolSubheading: string;
+  categoriesLabel: string;
+  categoriesHeading: string;
+  featuredLabel: string;
+  featuredHeading: string;
+  customBannerBadge: string;
+  customBannerTitleStart: string;
+  customBannerTitleAccent: string;
+  customBannerDesc: string;
+  customBannerCta: string;
+  reviewsLabel: string;
+  reviewsHeading: string;
+  galleryLabel: string;
+  galleryHandle: string;
+  newsletterLabel: string;
+  newsletterHeading: string;
+  newsletterSubheading: string;
+  aboutLabel: string;
+  aboutTitleStart: string;
+  aboutTitleAccent: string;
+  aboutParagraph1: string;
+  aboutParagraph2: string;
+  aboutAtelierHeading: string;
+  aboutAtelierText: string;
+  footerManifesto: string;
+}
+
 export interface SiteSettings {
   announcementText: string;
-  shippingFee: number; // cents
-  freeShippingThreshold: number; // cents
+  shippingFee: number; // paise
+  freeShippingThreshold: number; // paise
   paymentMethodEnabled: PaymentMethod;
   stripeEnabled?: boolean;
   razorpayEnabled?: boolean;
   contactEmail: string;
-  whatsappNumber?: string;
   googleSheetUrl?: string;
   socialLinks: {
     instagram: string;
-    whatsapp: string;
     facebook: string;
   };
+  content?: SiteContent;
   updatedAt?: string;
 }
 
@@ -182,7 +230,7 @@ export interface CartItem {
   productId: string;
   slug: string;
   title: string;
-  price: number; // cents
+  price?: number | null; // optional, paise
   qty: number;
   image: string;
   stock: number;

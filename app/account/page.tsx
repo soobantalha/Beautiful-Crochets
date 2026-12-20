@@ -234,12 +234,12 @@ export default function AccountPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="prof-phone">WhatsApp / Phone Number</Label>
+              <Label htmlFor="prof-phone">Phone Number</Label>
               <Input
                 id="prof-phone"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+92 300 1234567"
+                placeholder="+91 98765 43210"
               />
             </div>
             <Button
@@ -283,7 +283,7 @@ export default function AccountPage() {
                 />
                 <Input
                   required
-                  placeholder="WhatsApp / Phone"
+                  placeholder="Phone (+91 ...)"
                   value={newAddress.phone}
                   onChange={(e) =>
                     setNewAddress({ ...newAddress, phone: e.target.value })
@@ -413,14 +413,14 @@ export default function AccountPage() {
                           {order.orderNumber}
                         </p>
                         <p className="text-xs text-[var(--muted)]">
-                          Booked {formatDate(order.createdAt)} · WhatsApp:{" "}
+                          Booked {formatDate(order.createdAt)} · Phone:{" "}
                           {order.shippingAddress?.phone}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
                         <Badge className={meta.badgeClass}>{meta.label}</Badge>
                         <span className="font-display text-lg font-semibold">
-                          {formatPrice(order.total)}
+                          {order.hasUnpricedItems ? "On Request" : formatPrice(order.total)}
                         </span>
                       </div>
                     </div>
@@ -475,7 +475,9 @@ export default function AccountPage() {
                           <span>
                             {item.qty} × {item.title}
                           </span>
-                          <span>{formatPrice(item.price * item.qty)}</span>
+                          <span>
+                            {item.price ? formatPrice(item.price * item.qty) : "On Request"}
+                          </span>
                         </div>
                       ))}
                     </div>

@@ -21,8 +21,10 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
 
   const [title, setTitle] = useState(initialProduct?.title || "");
   const [slug, setSlug] = useState(initialProduct?.slug || "");
-  const [priceDollars, setPriceDollars] = useState(
-    initialProduct ? String(initialProduct.price / 100) : "1499"
+  const [priceInr, setPriceInr] = useState(
+    initialProduct?.price != null && initialProduct.price > 0
+      ? String(initialProduct.price / 100)
+      : ""
   );
   const [compareDollars, setCompareDollars] = useState(
     initialProduct?.compareAtPrice
@@ -97,10 +99,14 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
       const payload = {
         title,
         slug: slug || slugify(title),
-        price: Math.round(Number(priceDollars) * 100),
-        compareAtPrice: compareDollars
-          ? Math.round(Number(compareDollars) * 100)
-          : null,
+        price:
+          priceInr.trim() !== "" && Number(priceInr) > 0
+            ? Math.round(Number(priceInr) * 100)
+            : null,
+        compareAtPrice:
+          compareDollars.trim() !== "" && Number(compareDollars) > 0
+            ? Math.round(Number(compareDollars) * 100)
+            : null,
         stock: Math.max(0, Number(stock) || 0),
         sku,
         category,
@@ -187,15 +193,15 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="space-y-1.5">
-            <Label htmlFor="p-price">Price (₹ INR)</Label>
+            <Label htmlFor="p-price">Price (₹ INR — Optional)</Label>
             <Input
               id="p-price"
               type="number"
-              step="0.01"
-              min="1"
-              required
-              value={priceDollars}
-              onChange={(e) => setPriceDollars(e.target.value)}
+              step="1"
+              min="0"
+              placeholder="Leave blank for Price on Request"
+              value={priceInr}
+              onChange={(e) => setPriceInr(e.target.value)}
             />
           </div>
           <div className="space-y-1.5">

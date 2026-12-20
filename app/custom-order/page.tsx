@@ -22,7 +22,7 @@ export default function CustomOrderPage() {
   const [colors, setColors] = useState<string[]>(["Warm Cream", "Caramel"]);
   const [size, setSize] = useState("");
   const [deadline, setDeadline] = useState("");
-  const [budget, setBudget] = useState("₹2,500 – ₹5,000");
+  const [budget, setBudget] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -87,8 +87,8 @@ export default function CustomOrderPage() {
           Commission a Custom Piece
         </h1>
         <p className="mt-3 text-base text-[var(--muted)]">
-          Select your silhouette, organic yarn palette, sizing, and WhatsApp
-          number. Our makers will review your request and coordinate directly.
+          Select your silhouette, yarn palette, sizing, and phone number. Our
+          studio reviews your request and chats with you on Instagram DM.
         </p>
       </div>
 
@@ -102,7 +102,7 @@ export default function CustomOrderPage() {
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm text-[var(--muted)]">
             Our lead crochet artisan is reviewing your color selection and
-            timeline. Expect a WhatsApp or email message within 48 hours.
+            timeline. Expect an Instagram DM or email within 48 hours.
           </p>
           <Button
             variant="primary"
@@ -140,11 +140,11 @@ export default function CustomOrderPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="co-phone">WhatsApp / Phone</Label>
+              <Label htmlFor="co-phone">Phone Number (+91)</Label>
               <Input
                 id="co-phone"
                 required
-                placeholder="+92 300 1234567"
+                placeholder="+91 98765 43210"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />
@@ -233,11 +233,10 @@ export default function CustomOrderPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="co-budget">Estimated Budget</Label>
+              <Label htmlFor="co-budget">Estimated Budget (Optional)</Label>
               <Input
                 id="co-budget"
-                required
-                placeholder="₹3,500"
+                placeholder="Optional (e.g. ₹2,500)"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
               />

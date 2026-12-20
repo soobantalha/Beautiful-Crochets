@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { getCategories, getProducts } from "@/lib/catalog";
+import {
+  getApprovedReviews,
+  getCategories,
+  getProducts,
+  getSiteSettings,
+} from "@/lib/catalog";
 import { Hero } from "@/components/marketing/Hero";
 import {
   FloatingWoolShowcase,
@@ -15,40 +20,43 @@ import {
   NewsletterBand,
   TestimonialsMarquee,
 } from "@/components/marketing/HomeSections";
-import { BRAND } from "@/lib/constants";
+import { BRAND, DEFAULT_SITE_CONTENT } from "@/lib/constants";
 
 export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: `${BRAND.name} — ${BRAND.tagline}`,
   description:
-    "Luxury small-batch handmade crochet totes, cardigans, heirloom blankets, and everlasting floral bouquets crafted with organic yarns.",
+    "Handmade crochet display gallery and studio bookings by Beautiful Crochets.",
 };
 
 export default async function HomePage() {
-  const [categories, allProducts] = await Promise.all([
+  const [categories, allProducts, settings, reviews] = await Promise.all([
     getCategories(),
     getProducts({ activeOnly: true }),
+    getSiteSettings(),
+    getApprovedReviews(),
   ]);
 
-  const bestSellers = allProducts.filter((p) => p.featured).length
+  const content = settings.content || DEFAULT_SITE_CONTENT;
+  const featured = allProducts.filter((p) => p.featured).length
     ? allProducts.filter((p) => p.featured)
     : allProducts.slice(0, 6);
 
   return (
     <>
-      <Hero />
+      <Hero content={content} />
       <WoolTickerStrip />
-      <BrandStoryStrip />
-      <FloatingWoolShowcase />
+      <BrandStoryStrip content={content} />
+      <FloatingWoolShowcase content={content} />
       <StitchDivider />
-      <FeaturedCategories categories={categories} />
-      <BestSellersCarousel products={bestSellers} />
+      <FeaturedCategories categories={categories} content={content} />
+      <BestSellersCarousel products={featured} content={content} />
       <StitchDivider />
-      <CustomOrdersBanner />
-      <TestimonialsMarquee />
-      <GalleryStrip />
-      <NewsletterBand />
+      <CustomOrdersBanner content={content} />
+      <TestimonialsMarquee reviews={reviews} content={content} />
+      <GalleryStrip content={content} />
+      <NewsletterBand content={content} />
     </>
   );
 }

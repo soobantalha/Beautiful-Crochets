@@ -21,7 +21,11 @@ export function CartDrawer({
   const { items, isOpen, closeCart, updateQty, removeItem } = useCartStore();
   const { user, signIn } = useAuth();
 
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const subtotal = items.reduce(
+    (sum, item) => sum + (item.price || 0) * item.qty,
+    0
+  );
+  const hasUnpriced = items.some((i) => !i.price || i.price <= 0);
   const progress = Math.min(
     100,
     Math.round((subtotal / Math.max(1, freeShippingThreshold)) * 100)
@@ -177,8 +181,8 @@ export function CartDrawer({
                             </button>
                           </div>
 
-                          <span className="text-sm font-semibold">
-                            {formatPrice(item.price * item.qty)}
+                          <span className="text-xs font-semibold">
+                            {item.price ? formatPrice(item.price * item.qty) : "On Request"}
                           </span>
                         </div>
                       </div>
@@ -192,13 +196,13 @@ export function CartDrawer({
               <div className="border-t border-[var(--border-warm)] bg-[var(--surface)] px-6 py-5 space-y-4">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-[var(--muted)]">Estimated Subtotal</span>
-                  <span className="font-display text-xl font-semibold">
-                    {formatPrice(subtotal)}
+                  <span className="font-display text-lg font-semibold">
+                    {hasUnpriced ? "Confirmed on Instagram" : formatPrice(subtotal)}
                   </span>
                 </div>
                 <p className="text-xs text-[var(--muted)]">
-                  Book your order for studio review — WhatsApp & payment
-                  details confirmed after acceptance.
+                  Book your order for studio review — pricing & details are
+                  finalized directly on Instagram DM.
                 </p>
                 <Button
                   type="button"

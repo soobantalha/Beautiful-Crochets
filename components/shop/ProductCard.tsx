@@ -19,7 +19,7 @@ export function ProductCard({
 }) {
   const addItem = useCartStore((s) => s.addItem);
 
-  const primaryImage = product.images[0] || "/products/sample-tote/main.svg";
+  const primaryImage = product.images[0] || "/logo.jpg";
   const secondaryImage = product.images[1] || primaryImage;
   const hasSecond = secondaryImage !== primaryImage;
   const outOfStock = product.stock <= 0;
@@ -80,7 +80,9 @@ export function ProductCard({
               Atelier Pick
             </Badge>
           )}
-          {product.compareAtPrice && product.compareAtPrice > product.price && (
+          {product.price != null &&
+            product.compareAtPrice != null &&
+            product.compareAtPrice > product.price && (
             <Badge variant="default" className="bg-[var(--surface)]/90 backdrop-blur-sm">
               Save {Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)}%
             </Badge>
@@ -119,10 +121,12 @@ export function ProductCard({
 
         <div className="mt-4 flex items-center justify-between pt-3 border-t border-[var(--border-warm)]">
           <div className="flex items-baseline gap-2">
-            <span className="font-display text-lg font-semibold text-[var(--text)]">
+            <span className="font-display text-base font-semibold text-[var(--text)]">
               {formatPrice(product.price)}
             </span>
-            {product.compareAtPrice && product.compareAtPrice > product.price && (
+            {product.price != null &&
+              product.compareAtPrice != null &&
+              product.compareAtPrice > product.price && (
               <span className="text-xs text-[var(--muted)] line-through">
                 {formatPrice(product.compareAtPrice)}
               </span>

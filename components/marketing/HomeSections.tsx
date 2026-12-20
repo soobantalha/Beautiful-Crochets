@@ -14,32 +14,37 @@ import {
   Star,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { Category, Product } from "@/types";
+import type { Category, Product, Review, SiteContent } from "@/types";
+import { DEFAULT_SITE_CONTENT } from "@/lib/constants";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export function BrandStoryStrip() {
+export function BrandStoryStrip({
+  content = DEFAULT_SITE_CONTENT,
+}: {
+  content?: SiteContent;
+}) {
   const pillars = [
     {
       icon: Sparkles,
-      title: "18+ Hours Per Piece",
-      desc: "Each garment and heirloom bag is shaped stitch by stitch without industrial shortcuts.",
+      title: content.pillar1Title,
+      desc: content.pillar1Desc,
     },
     {
       icon: Leaf,
-      title: "Pure Natural Fibers",
-      desc: "Mercerized organic cotton, fine merino wool, and soft bamboo blends gentle on skin.",
+      title: content.pillar2Title,
+      desc: content.pillar2Desc,
     },
     {
       icon: HeartHandshake,
-      title: "Made to Last Decades",
-      desc: "Reinforced seams, thoughtful blocking, and care cards so every piece ages gracefully.",
+      title: content.pillar3Title,
+      desc: content.pillar3Desc,
     },
   ];
 
   return (
-    <section className="border-b border-[var(--border-warm)] bg-[var(--surface)]">
+    <section className="border-b border-[var(--border-warm)] bg-[var(--surface)]/85 backdrop-blur-sm">
       <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-[var(--border-warm)] px-4 sm:px-6 md:grid-cols-3 md:divide-x md:divide-y-0 lg:px-8">
         {pillars.map((item, idx) => (
           <motion.div
@@ -68,25 +73,31 @@ export function BrandStoryStrip() {
 
 export function FeaturedCategories({
   categories,
+  content = DEFAULT_SITE_CONTENT,
 }: {
   categories: Category[];
+  content?: SiteContent;
 }) {
+  if (!categories.length) {
+    return null;
+  }
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
-            Curated Editions
+            {content.categoriesLabel}
           </p>
           <h2 className="mt-2 font-display text-3xl font-medium sm:text-4xl">
-            Explore by Craft & Silhouette
+            {content.categoriesHeading}
           </h2>
         </div>
         <Link
           href="/shop"
           className="link-underline text-sm font-medium text-[var(--text)]"
         >
-          View Full Catalog →
+          View Gallery →
         </Link>
       </div>
 
@@ -104,7 +115,7 @@ export function FeaturedCategories({
               className="group relative flex h-64 overflow-hidden rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] shadow-luxury"
             >
               <Image
-                src={cat.image || "/products/sample-tote/main.svg"}
+                src={cat.image || "/logo.jpg"}
                 alt={cat.name}
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -124,14 +135,44 @@ export function FeaturedCategories({
   );
 }
 
-export function BestSellersCarousel({ products }: { products: Product[] }) {
+export function BestSellersCarousel({
+  products,
+  content = DEFAULT_SITE_CONTENT,
+}: {
+  products: Product[];
+  content?: SiteContent;
+}) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (dir: "left" | "right") => {
     if (!scrollRef.current) return;
-    const offset = dir === "left" ? -360 : 360;
-    scrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
+    scrollRef.current.scrollBy({
+      left: dir === "left" ? -360 : 360,
+      behavior: "smooth",
+    });
   };
+
+  if (!products.length) {
+    return (
+      <section className="mx-auto max-w-4xl px-4 py-16 text-center">
+        <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-10 shadow-sm space-y-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
+            {content.featuredLabel}
+          </p>
+          <h2 className="font-display text-3xl font-medium">
+            New Handmade Pieces Coming Soon
+          </h2>
+          <p className="mx-auto max-w-md text-sm text-[var(--muted)]">
+            Our display gallery is being updated with fresh creations. Have a
+            custom crochet idea? Send us a request anytime.
+          </p>
+          <Button asChild variant="primary">
+            <Link href="/custom-order">Request a Custom Piece</Link>
+          </Button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="bg-[var(--surface)]/65 py-20 border-y border-[var(--border-warm)]">
@@ -139,10 +180,10 @@ export function BestSellersCarousel({ products }: { products: Product[] }) {
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
-              Studio Icons
+              {content.featuredLabel}
             </p>
             <h2 className="mt-2 font-display text-3xl font-medium sm:text-4xl">
-              Most Loved Pieces
+              {content.featuredHeading}
             </h2>
           </div>
 
@@ -185,7 +226,11 @@ export function BestSellersCarousel({ products }: { products: Product[] }) {
   );
 }
 
-export function CustomOrdersBanner() {
+export function CustomOrdersBanner({
+  content = DEFAULT_SITE_CONTENT,
+}: {
+  content?: SiteContent;
+}) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <div className="relative overflow-hidden rounded-3xl border border-[#E8C4A0]/35 bg-[#211813] px-6 py-14 text-[#FAF6F0] sm:px-12 lg:px-16 lg:py-20 shadow-luxury">
@@ -199,18 +244,16 @@ export function CustomOrdersBanner() {
         <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-5">
             <span className="inline-block rounded-full border border-[#E8C4A0]/35 px-4 py-1 text-xs uppercase tracking-[0.22em] text-[#E8C4A0]">
-              Made Just For You
+              {content.customBannerBadge}
             </span>
             <h2 className="font-display text-3xl font-medium sm:text-5xl leading-tight">
-              Commission a{" "}
+              {content.customBannerTitleStart}{" "}
               <span className="font-accent italic font-normal text-[#E8C4A0]">
-                Bespoke Heirloom
+                {content.customBannerTitleAccent}
               </span>
             </h2>
             <p className="max-w-xl text-base leading-relaxed text-[#FAF6F0]/80">
-              Dreaming of a wedding shawl in champagne silk, a nursery blanket
-              in sage and cream, or custom-sized knitwear? Share your palette,
-              measurements, and timeline—our makers will craft it from scratch.
+              {content.customBannerDesc}
             </p>
             <div className="pt-2">
               <Button
@@ -219,7 +262,7 @@ export function CustomOrdersBanner() {
                 className="bg-[#E8C4A0] text-[#14100D] hover:bg-white"
               >
                 <Link href="/custom-order">
-                  Start Custom Request
+                  {content.customBannerCta}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -227,7 +270,7 @@ export function CustomOrdersBanner() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative mx-auto aspect-square max-w-xs overflow-hidden rounded-3xl border border-[#E8C4A0]/30">
+            <div className="relative mx-auto aspect-square max-w-xs overflow-hidden rounded-3xl border border-[#E8C4A0]/35 bg-[#FAF6F0] shadow-xl">
               <Image
                 src="/logo.jpg"
                 alt="Beautiful Crochets Studio Seal"
@@ -242,89 +285,102 @@ export function CustomOrdersBanner() {
   );
 }
 
-const TESTIMONIALS = [
-  {
-    name: "Elena V.",
-    city: "New York",
-    quote:
-      "The Sunburst Tote holds everything gracefully and the stitch density feels like boutique couture.",
-  },
-  {
-    name: "Amina S.",
-    city: "London",
-    quote:
-      "Ordered the Waffle Throw for our reading nook—wrapped in linen ribbon with the sweetest care card.",
-  },
-  {
-    name: "Clara M.",
-    city: "Toronto",
-    quote:
-      "My Meadow Cardigan gets compliments every single time I wear it. Zero itch, pure luxury.",
-  },
-  {
-    name: "Zoya K.",
-    city: "Dubai",
-    quote:
-      "The custom bridal bouquet looks sculptural and timeless. It will live on our vanity forever.",
-  },
-];
+export function TestimonialsMarquee({
+  reviews,
+  content = DEFAULT_SITE_CONTENT,
+}: {
+  reviews: Review[];
+  content?: SiteContent;
+}) {
+  if (!reviews || reviews.length === 0) {
+    return null;
+  }
 
-export function TestimonialsMarquee() {
-  const repeated = [...TESTIMONIALS, ...TESTIMONIALS];
+  const repeated = reviews.length >= 3 ? [...reviews, ...reviews] : reviews;
 
   return (
     <section className="overflow-hidden border-y border-[var(--border-warm)] bg-[var(--surface)]/50 py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-10 text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
-          Collector Notes
+          {content.reviewsLabel}
         </p>
         <h2 className="mt-2 font-display text-3xl font-medium">
-          Cherished Around the World
+          {content.reviewsHeading}
         </h2>
       </div>
 
-      <div className="relative w-full overflow-hidden">
-        <div className="animate-marquee gap-6 px-4">
-          {repeated.map((item, idx) => (
+      {reviews.length >= 3 ? (
+        <div className="relative w-full overflow-hidden">
+          <div className="animate-marquee gap-6 px-4">
+            {repeated.map((item, idx) => (
+              <div
+                key={`${item.id}-${idx}`}
+                className="w-80 shrink-0 rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 shadow-sm"
+              >
+                <div className="flex gap-1 text-[#C08457]">
+                  {Array.from({ length: item.rating }).map((_, s) => (
+                    <Star key={s} className="h-3.5 w-3.5 fill-current" />
+                  ))}
+                </div>
+                <p className="mt-4 font-accent italic text-lg leading-relaxed text-[var(--text)]">
+                  “{item.body}”
+                </p>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
+                  {item.userName}
+                  {item.productTitle && item.productId !== "general"
+                    ? ` · ${item.productTitle}`
+                    : ""}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-5xl grid grid-cols-1 sm:grid-cols-2 gap-6 px-4">
+          {reviews.map((item) => (
             <div
-              key={`${item.name}-${idx}`}
-              className="w-80 shrink-0 rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 shadow-sm"
+              key={item.id}
+              className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 shadow-sm"
             >
               <div className="flex gap-1 text-[#C08457]">
-                {Array.from({ length: 5 }).map((_, s) => (
+                {Array.from({ length: item.rating }).map((_, s) => (
                   <Star key={s} className="h-3.5 w-3.5 fill-current" />
                 ))}
               </div>
               <p className="mt-4 font-accent italic text-lg leading-relaxed text-[var(--text)]">
-                “{item.quote}”
+                “{item.body}”
               </p>
               <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
-                {item.name} · {item.city}
+                — {item.userName}
               </p>
             </div>
           ))}
         </div>
-      </div>
+      )}
     </section>
   );
 }
 
-export function GalleryStrip() {
+export function GalleryStrip({
+  content = DEFAULT_SITE_CONTENT,
+}: {
+  content?: SiteContent;
+}) {
   const tiles = [
     { src: "/gallery/gallery-1.svg", alt: "Morning stitches in warm light" },
-    { src: "/gallery/gallery-2.svg", alt: "Natural dyed yarns" },
+    { src: "/gallery/gallery-2.svg", alt: "Curated studio yarns" },
     { src: "/gallery/gallery-3.svg", alt: "Slow atelier craftsmanship" },
-    { src: "/gallery/gallery-4.svg", alt: "Heirloom crochet pieces" },
+    { src: "/gallery/gallery-4.svg", alt: "Handmade crochet pieces" },
   ];
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <div className="flex flex-col items-center text-center mb-10">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
-          From the Studio Journal
+          {content.galleryLabel}
         </p>
         <h2 className="mt-2 font-display text-3xl font-medium">
-          @beautifulcrochets
+          {content.galleryHandle}
         </h2>
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -346,7 +402,11 @@ export function GalleryStrip() {
   );
 }
 
-export function NewsletterBand() {
+export function NewsletterBand({
+  content = DEFAULT_SITE_CONTENT,
+}: {
+  content?: SiteContent;
+}) {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -362,7 +422,7 @@ export function NewsletterBand() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Subscription failed");
-      toast.success("Welcome to the Atelier Journal.");
+      toast.success("Welcome to the Studio Letters.");
       setEmail("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not subscribe");
@@ -375,14 +435,13 @@ export function NewsletterBand() {
     <section className="border-t border-[var(--border-warm)] bg-[var(--accent)]/20 py-16">
       <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
-          Private Drops & Care Notes
+          {content.newsletterLabel}
         </p>
         <h2 className="mt-2 font-display text-3xl font-medium sm:text-4xl">
-          Join the Atelier Letters
+          {content.newsletterHeading}
         </h2>
         <p className="mt-3 text-sm text-[var(--muted)]">
-          Early access to seasonal small-batch drops, limited yarn colorways,
-          and heirloom care guides.
+          {content.newsletterSubheading}
         </p>
         <form
           onSubmit={handleSubscribe}

@@ -20,13 +20,13 @@ export default function PrivacyPage() {
         </p>
         <p>
           When you sign in via Google Authentication or provide your name, we
-          collect your active user ID (UID), name, email address, WhatsApp /
-          phone number, and shipping address in order to review, confirm, and
-          coordinate your handmade orders.
+          collect your active user ID (UID), name, email address, phone number,
+          Instagram handle (optional), and shipping address in order to review,
+          confirm, and coordinate your handmade orders.
         </p>
         <p>
           <strong>Operational Ledger & Activity Logging (Google Sheets):</strong>{" "}
-          For internal order management, customer support on WhatsApp, and
+          For internal order management, customer support on Instagram, and
           atelier security, {BRAND.name} logs your name, active user ID,
           contact email/phone, site pages or features used, and booked order IDs
           and statuses into a private studio Google Sheets ledger operated by{" "}

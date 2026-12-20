@@ -9,6 +9,7 @@ import {
   Command,
   ExternalLink,
   FolderTree,
+  HardDrive,
   KeyRound,
   LayoutDashboard,
   Lock,
@@ -23,6 +24,7 @@ import {
   ShoppingBag,
   Star,
   Sun,
+  Type,
   Users,
   X,
 } from "lucide-react";
@@ -43,6 +45,8 @@ const ADMIN_NAV = [
   { href: "/admin/custom-orders", label: "Custom Orders", icon: Palette },
   { href: "/admin/messages", label: "Messages", icon: Mail },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
+  { href: "/admin/content", label: "Website Text (CMS)", icon: Type },
+  { href: "/admin/storage", label: "Storage & Optimize", icon: HardDrive },
   { href: "/admin/customers", label: "Customers & Admins", icon: Users },
   { href: "/admin/settings", label: "Site Settings", icon: Settings },
 ];

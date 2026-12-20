@@ -52,7 +52,7 @@ export function ShopCatalog({
     const q = search.trim().toLowerCase();
     const list = initialProducts.filter((p) => {
       if (selectedCategory && p.category !== selectedCategory) return false;
-      if (p.price > maxPriceInr * 100) return false;
+      if (p.price != null && p.price > maxPriceInr * 100) return false;
       if (
         selectedTags.length > 0 &&
         !selectedTags.every((t) => p.tags?.includes(t))
@@ -68,8 +68,10 @@ export function ShopCatalog({
     });
 
     return [...list].sort((a, b) => {
-      if (sortBy === "price-asc") return a.price - b.price;
-      if (sortBy === "price-desc") return b.price - a.price;
+      if (sortBy === "price-asc")
+        return (a.price || Number.MAX_SAFE_INTEGER) - (b.price || Number.MAX_SAFE_INTEGER);
+      if (sortBy === "price-desc")
+        return (b.price || 0) - (a.price || 0);
       if (sortBy === "newest") {
         return (b.createdAt || "").localeCompare(a.createdAt || "");
       }

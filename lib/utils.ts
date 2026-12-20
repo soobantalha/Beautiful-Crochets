@@ -5,8 +5,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(paise: number, currency = "INR"): string {
-  const amount = (paise || 0) / 100;
+export function formatPrice(
+  paise: number | null | undefined,
+  currency = "INR"
+): string {
+  if (paise == null || paise <= 0) return "Price on Request";
+  const amount = paise / 100;
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency,

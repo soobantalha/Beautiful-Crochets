@@ -1,46 +1,95 @@
-import type { SiteSettings } from "@/types";
+import type { SiteContent, SiteSettings } from "@/types";
 
 export const BRAND = {
   name: "Beautiful Crochets",
-  tagline: "Crafted Beyond the Ordinary · Handmade with love, crafted to last.",
+  tagline: "Crafted Beyond the Ordinary",
   shortTagline: "Crafted Beyond the Ordinary",
   developer: "Sooban Talha Technologies",
   developerUrl: "https://soobantalhatech.xyz",
   signature: "Crafted by Sooban Talha Technologies",
   developedBy: "Developed by Sooban Talha Technologies",
   supportEmail: "crochetsbeautiful@gmail.com",
-  location: "Artisan Studio · Worldwide Shipping",
+  instagramHandle: "@beautifulcrochets",
+  instagramUrl: "https://instagram.com/beautifulcrochets",
+  location: "Artisan Studio · India & Worldwide",
+};
+
+export const DEFAULT_SITE_CONTENT: SiteContent = {
+  heroBadge: "Crafted Beyond the Ordinary",
+  heroTitleStart: "Handmade Crochet,",
+  heroTitleAccent: "Timelessly",
+  heroTitleEnd: "Crafted.",
+  heroSubtitle:
+    "Discover one-of-a-kind crocheted creations thoughtfully shaped stitch by stitch. Book your favorite pieces directly and finalize details with us on Instagram.",
+  heroPrimaryCta: "Explore the Gallery",
+  heroSecondaryCta: "Request a Custom Piece",
+  heroHighlight1: "100% Hand-Crocheted",
+  heroHighlight2: "Personal Studio Review",
+  heroHighlight3: "Instagram Concierge",
+  pillar1Title: "Slow, Intentional Craft",
+  pillar1Desc:
+    "Every creation is worked carefully by hand without factory shortcuts, celebrating patience and texture.",
+  pillar2Title: "Thoughtful Yarns",
+  pillar2Desc:
+    "Soft, enduring yarns selected for rich warmth, clean structure, and lasting beauty.",
+  pillar3Title: "Made for Your Story",
+  pillar3Desc:
+    "Each piece is reviewed personally and coordinated directly with you via Instagram DM.",
+  woolLabel: "Signature Palette",
+  woolHeading: "Woven From Curated Tones",
+  woolSubheading:
+    "Warm, timeless yarn shades inspired by natural linen, caramel, rose, and studio earth.",
+  categoriesLabel: "Curated Showcase",
+  categoriesHeading: "Explore Collections",
+  featuredLabel: "Featured Pieces",
+  featuredHeading: "From Our Display Gallery",
+  customBannerBadge: "Bespoke Requests",
+  customBannerTitleStart: "Commission a",
+  customBannerTitleAccent: "Custom Creation",
+  customBannerDesc:
+    "Share the colors, size, and inspiration you have in mind. We review every request personally and chat with you on Instagram to bring it to life.",
+  customBannerCta: "Start Custom Request",
+  reviewsLabel: "Collector Notes",
+  reviewsHeading: "Words From Our Patrons",
+  galleryLabel: "Studio Journal",
+  galleryHandle: "@beautifulcrochets",
+  newsletterLabel: "Private Updates",
+  newsletterHeading: "Join Our Studio Letters",
+  newsletterSubheading:
+    "Receive quiet notes when new handmade creations are added to the gallery.",
+  aboutLabel: "Our Story",
+  aboutTitleStart: "Every Stitch Holds a",
+  aboutTitleAccent: "Quiet Story",
+  aboutParagraph1:
+    "At Beautiful Crochets, every creation is made slowly by hand—shaped with patience, texture, and genuine love for timeless crochet artistry.",
+  aboutParagraph2:
+    "Our gallery is built as a curated display of our finest handmade work. Book any piece or custom idea, and we will connect directly on Instagram to personalize every detail.",
+  aboutAtelierHeading: "Crafted Beyond the Ordinary.",
+  aboutAtelierText:
+    "No two handmade pieces are identical. That subtle signature of hand-tension and care makes every creation unmistakably yours.",
+  footerManifesto:
+    "Handmade crochet creations crafted slowly stitch by stitch. Browse our display gallery and connect with us on Instagram for bookings and custom orders.",
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcementText:
-    "Orders reviewed personally by our atelier · Complimentary gift wrapping on orders over ₹2,999 ✨",
-  shippingFee: 14900, // ₹149
-  freeShippingThreshold: 299900, // ₹2,999
-  paymentMethodEnabled: "review_whatsapp",
+    "Handmade crochet showcase · Orders reviewed & confirmed personally on Instagram ✨",
+  shippingFee: 0,
+  freeShippingThreshold: 0,
+  paymentMethodEnabled: "review_instagram",
   stripeEnabled: false,
   razorpayEnabled: false,
   contactEmail: "crochetsbeautiful@gmail.com",
-  whatsappNumber: "919999999999",
   googleSheetUrl: "",
   socialLinks: {
     instagram: "https://instagram.com/beautifulcrochets",
-    whatsapp: "https://wa.me/919999999999",
-    facebook: "https://facebook.com/beautifulcrochets",
+    facebook: "",
   },
+  content: DEFAULT_SITE_CONTENT,
 };
 
 export const STATIC_GALLERY_IMAGES: { label: string; url: string }[] = [
-  { label: "Heirloom Sunburst Tote", url: "/products/sample-tote/main.svg" },
-  { label: "Tote Detail Stitch", url: "/products/sample-tote/detail.svg" },
-  { label: "Meadow Knit Cardigan", url: "/products/sample-cardigan/main.svg" },
-  { label: "Cardigan Sleeve Detail", url: "/products/sample-cardigan/detail.svg" },
-  { label: "Waffle Throw Blanket", url: "/products/sample-blanket/main.svg" },
-  { label: "Blanket Texture", url: "/products/sample-blanket/detail.svg" },
-  { label: "Velvet Rose Bouquet", url: "/products/sample-bouquet/main.svg" },
-  { label: "Botanical Plush Bunny", url: "/products/sample-amigurumi/main.svg" },
-  { label: "Cottage Bucket Hat", url: "/products/sample-hat/main.svg" },
-  { label: "Lace Market Coasters", url: "/products/sample-coasters/main.svg" },
+  { label: "Brand Seal Logo", url: "/logo.jpg" },
   { label: "Studio Editorial 1", url: "/gallery/gallery-1.svg" },
   { label: "Studio Editorial 2", url: "/gallery/gallery-2.svg" },
   { label: "Studio Editorial 3", url: "/gallery/gallery-3.svg" },
@@ -56,27 +105,27 @@ export const ORDER_STATUS_META: Record<
     badgeClass:
       "bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800",
     description:
-      "Booked for studio review. Our team will verify availability and contact you on WhatsApp or email shortly.",
+      "Booked for review. Once reviewed, our studio will connect with you via Instagram DM or email to confirm details.",
   },
   accepted: {
     label: "Accepted",
     badgeClass:
       "bg-emerald-100 text-emerald-900 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-800",
     description:
-      "Your order has been accepted by our atelier and queued for preparation.",
+      "Your booking has been accepted! We will coordinate pricing, customization, and dispatch on Instagram.",
   },
   processing: {
     label: "Crafting / Processing",
     badgeClass:
       "bg-sky-100 text-sky-900 border-sky-200 dark:bg-sky-950/60 dark:text-sky-200 dark:border-sky-800",
     description:
-      "Our artisans are preparing, inspecting, and gift-wrapping your pieces.",
+      "Our studio is crafting, finishing, and packaging your handmade piece.",
   },
   shipped: {
     label: "Shipped",
     badgeClass:
       "bg-indigo-100 text-indigo-900 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800",
-    description: "Your parcel has left the studio and is on its way to you.",
+    description: "Your parcel has been dispatched and is on its way.",
   },
   delivered: {
     label: "Delivered",
@@ -89,13 +138,13 @@ export const ORDER_STATUS_META: Record<
     badgeClass:
       "bg-rose-100 text-rose-900 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800",
     description:
-      "We were unable to fulfill this request at the moment. Please reach out on WhatsApp for alternatives.",
+      "We were unable to fulfill this booking right now. Please DM us on Instagram for alternatives.",
   },
   cancelled: {
     label: "Cancelled",
     badgeClass:
       "bg-rose-100 text-rose-900 border-rose-200 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-800",
-    description: "This order was cancelled.",
+    description: "This booking was cancelled.",
   },
 };
 

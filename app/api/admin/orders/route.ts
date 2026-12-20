@@ -102,9 +102,9 @@ export async function PATCH(request: Request) {
           subject: `Order ${existing.orderNumber} Update: ${mergedStatus.replace("_", " ").toUpperCase()} | Beautiful Crochets`,
           message:
             status === "accepted"
-              ? `Wonderful news! Your Beautiful Crochets order <strong>${existing.orderNumber}</strong> has been <strong>Accepted</strong> by our atelier and is now moving into processing. Our team will connect with you on WhatsApp (${existing.shippingAddress?.phone}).<br/><br/>Track live status: <a href="${statusUrl}">${statusUrl}</a>`
+              ? `Wonderful news! Your Beautiful Crochets order <strong>${existing.orderNumber}</strong> has been <strong>Accepted</strong>. Please connect with us on Instagram DM to finalize your details.<br/><br/>Track live status: <a href="${statusUrl}">${statusUrl}</a>`
               : status === "declined"
-                ? `Update on your order <strong>${existing.orderNumber}</strong>: Our studio had to decline this request at the moment.${declineReason ? `<br/>Reason: <em>${declineReason}</em>` : ""}<br/><br/>Please reply or message us on WhatsApp so we can suggest an alternative piece.`
+                ? `Update on your order <strong>${existing.orderNumber}</strong>: Our studio had to decline this request right now.${declineReason ? `<br/>Reason: <em>${declineReason}</em>` : ""}<br/><br/>Please DM us on Instagram so we can suggest an alternative.`
                 : `Your order <strong>${existing.orderNumber}</strong> is now <strong>${mergedStatus.toUpperCase()}</strong>.${trackingNumber ? ` Tracking #: <strong>${trackingNumber}</strong>.` : ""}<br/><br/>View order: <a href="${statusUrl}">${statusUrl}</a>`,
         })
       : Promise.resolve(false),

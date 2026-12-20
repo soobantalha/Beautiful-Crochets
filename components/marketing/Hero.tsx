@@ -8,7 +8,10 @@ import { ArrowRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/providers/AuthProvider";
 
-export function Hero() {
+import type { SiteContent } from "@/types";
+import { DEFAULT_SITE_CONTENT } from "@/lib/constants";
+
+export function Hero({ content = DEFAULT_SITE_CONTENT }: { content?: SiteContent }) {
   const { displayGreetingName } = useAuth();
 
   return (
@@ -53,21 +56,19 @@ export function Hero() {
               <Sparkles className="h-3.5 w-3.5 text-[#E8C4A0]" />
               {displayGreetingName
                 ? `Welcome back, ${displayGreetingName}`
-                : "Crafted Beyond the Ordinary"}
+                : content.heroBadge}
             </div>
 
             <h1 className="font-display text-4xl font-medium tracking-tight leading-[1.06] text-[#FAF6F0] sm:text-6xl lg:text-7xl">
-              Luxury Crochet,{" "}
+              {content.heroTitleStart}{" "}
               <span className="font-accent italic font-normal text-[#F0D1AE]">
-                Woven Slowly
+                {content.heroTitleAccent}
               </span>{" "}
-              by Hand.
+              {content.heroTitleEnd}
             </h1>
 
             <p className="mx-auto lg:mx-0 max-w-xl text-sm leading-relaxed text-[#FAF6F0]/82 sm:text-lg">
-              Every heirloom tote, cardigan, blanket, and everlasting rose
-              bouquet is lovingly hand-looped from natural fibers—made to be
-              treasured across generations.
+              {content.heroSubtitle}
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
@@ -77,7 +78,7 @@ export function Hero() {
                 className="w-full sm:w-auto bg-gradient-to-r from-[#C08457] to-[#D9A67A] text-[#14100D] font-semibold hover:brightness-110 shadow-lg"
               >
                 <Link href="/shop">
-                  Shop the Collection
+                  {content.heroPrimaryCta}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
@@ -87,20 +88,20 @@ export function Hero() {
                 size="lg"
                 className="w-full sm:w-auto border-[#E8C4A0]/45 bg-[#FAF6F0]/5 text-[#FAF6F0] backdrop-blur-sm hover:bg-[#FAF6F0]/15 hover:text-white"
               >
-                <Link href="/custom-order">Commission Custom Piece</Link>
+                <Link href="/custom-order">{content.heroSecondaryCta}</Link>
               </Button>
             </div>
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-4 text-[11px] uppercase tracking-[0.18em] text-[#E8C4A0]/85">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Personal Studio Review
+                {content.heroHighlight1}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MessageCircle className="h-3.5 w-3.5" />
-                WhatsApp Concierge
+                {content.heroHighlight2}
               </span>
-              <span>Pricing in INR (₹)</span>
+              <span>{content.heroHighlight3}</span>
             </div>
           </motion.div>
 

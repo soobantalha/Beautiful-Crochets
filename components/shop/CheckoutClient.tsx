@@ -31,6 +31,7 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
   const { items, clearCart } = useCartStore();
 
   const [notes, setNotes] = useState("");
+  const [instagramHandle, setInstagramHandle] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const defaultAddr = profile?.addresses?.[0];
@@ -69,9 +70,16 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
     }
   }, [profile, defaultAddr, reset]);
 
-  const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const subtotal = items.reduce(
+    (sum, item) => sum + (item.price || 0) * item.qty,
+    0
+  );
+  const hasUnpriced = items.some((i) => !i.price || i.price <= 0);
   const shipping =
-    subtotal >= settings.freeShippingThreshold || subtotal === 0
+    hasUnpriced ||
+    settings.freeShippingThreshold <= 0 ||
+    subtotal >= settings.freeShippingThreshold ||
+    subtotal === 0
       ? 0
       : settings.shippingFee;
   const total = subtotal + shipping;
@@ -150,7 +158,8 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
         body: JSON.stringify({
           items,
           shippingAddress,
-          paymentMethod: "review_whatsapp",
+          instagramHandle,
+          paymentMethod: "review_instagram",
           notes,
         }),
       });
@@ -181,8 +190,8 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
           No upfront online payment or card required. Once our studio reviews
-          and accepts your order, our team contacts you via WhatsApp or email
-          to coordinate payment and delivery.
+          and accepts your booking, we connect directly with you on Instagram DM
+          to finalize pricing, customization, and delivery.
         </p>
       </div>
 
@@ -208,10 +217,10 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
                 )}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="phone">WhatsApp / Phone Number *</Label>
+                <Label htmlFor="phone">Phone Number * (+91)</Label>
                 <Input
                   id="phone"
-                  placeholder="+92 300 1234567 / +1 555..."
+                  placeholder="+91 98765 43210"
                   {...register("phone")}
                 />
                 {errors.phone && (
@@ -225,8 +234,18 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
             <div className="rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)]/60 px-4 py-3 text-xs text-[var(--muted)] flex items-center gap-2.5">
               <MessageCircle className="h-4 w-4 shrink-0 text-[var(--primary)]" />
               <span>
-                Signed in email: <strong className="text-[var(--text)]">{user.email}</strong>. Our admin primarily confirms orders on your WhatsApp number above.
+                Signed in email: <strong className="text-[var(--text)]">{user.email}</strong>. Share your Instagram handle below so we can DM you right after review.
               </span>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="igHandle">Instagram Handle (For Order Chat)</Label>
+              <Input
+                id="igHandle"
+                placeholder="@yourinstagram"
+                value={instagramHandle}
+                onChange={(e) => setInstagramHandle(e.target.value)}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -292,10 +311,10 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
               Atelier Review & Notes
             </h2>
             <div className="rounded-2xl border border-[#C08457]/35 bg-[#C08457]/10 p-4 text-xs leading-relaxed text-[var(--text)]">
-              <strong>How booking works:</strong> Your order enters{" "}
-              <em>In Review</em> immediately. Once our team reviews yarn stock
-              and accepts your order, we coordinate payment & courier directly
-              with you via WhatsApp or email.
+              <strong>Atelier Review & Notes</strong> Your order enters{" "}
+              <em>In Review</em> immediately. Once our studio reviews and
+              accepts your request, we coordinate pricing, payment & dispatch
+              directly with you on <strong>Instagram DM</strong>.
             </div>
 
             <div className="space-y-1.5 pt-1">
@@ -305,7 +324,7 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
               <Textarea
                 id="order-notes"
                 rows={3}
-                placeholder="Include a handwritten note or preferred WhatsApp contact hours..."
+                placeholder="Include a gift note or preferred Instagram DM timing..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />
@@ -340,8 +359,8 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
                       Qty: {item.qty}
                     </p>
                   </div>
-                  <span className="text-sm font-semibold">
-                    {formatPrice(item.price * item.qty)}
+                  <span className="text-xs font-semibold">
+                    {item.price ? formatPrice(item.price * item.qty) : "On Request"}
                   </span>
                 </li>
               ))}
@@ -364,9 +383,11 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
                   )}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-[var(--border-warm)] pt-3 font-display text-xl font-semibold">
+              <div className="flex justify-between border-t border-[var(--border-warm)] pt-3 font-display text-lg font-semibold">
                 <span>Estimated Total</span>
-                <span>{formatPrice(total)}</span>
+                <span>
+                  {hasUnpriced ? "Confirm on Instagram" : formatPrice(total)}
+                </span>
               </div>
             </div>
 
@@ -383,7 +404,7 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
 
             <div className="flex items-center justify-center gap-2 text-xs text-[var(--muted)]">
               <ShieldCheck className="h-4 w-4 text-[var(--primary)]" />
-              <span>No Upfront Payment · WhatsApp Confirmation</span>
+              <span>No Upfront Payment · Instagram DM Confirmation</span>
             </div>
           </div>
         </div>

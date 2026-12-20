@@ -11,7 +11,7 @@ const WOOL_TICKER = [
   "Crafted Beyond the Ordinary",
   "Small-Batch Heirloom Pieces",
   "Made With Love · Priced in INR (₹)",
-  "WhatsApp Studio Concierge",
+  "Instagram Studio Concierge",
   "Bespoke Bridal & Nursery Sets",
 ];
 
@@ -58,7 +58,14 @@ export function StitchDivider() {
   );
 }
 
-export function FloatingWoolShowcase() {
+import type { SiteContent } from "@/types";
+import { DEFAULT_SITE_CONTENT } from "@/lib/constants";
+
+export function FloatingWoolShowcase({
+  content = DEFAULT_SITE_CONTENT,
+}: {
+  content?: SiteContent;
+}) {
   const skeins = [
     { name: "Warm Cream Cotton", hex: "#FAF6F0", accent: "#E8C4A0" },
     { name: "Caramel Merino", hex: "#C08457", accent: "#F0D1AE" },
@@ -71,14 +78,13 @@ export function FloatingWoolShowcase() {
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="text-center max-w-2xl mx-auto mb-10">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
-          Our Tactile Palette
+          {content.woolLabel}
         </p>
         <h2 className="mt-2 font-display text-3xl font-medium sm:text-4xl">
-          Spun From Signature Natural Wools
+          {content.woolHeading}
         </h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
-          Every stitch begins with breathable, hand-selected skeins dyed in warm
-          atelier hues.
+          {content.woolSubheading}
         </p>
       </div>
 

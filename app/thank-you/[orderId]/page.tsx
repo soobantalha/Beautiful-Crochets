@@ -194,8 +194,8 @@ export default function ThankYouPage() {
                   <span>
                     {item.qty} × {item.title}
                   </span>
-                  <span className="font-medium">
-                    {formatPrice(item.price * item.qty)}
+                  <span>
+                    {item.price ? formatPrice(item.price * item.qty) : "On Request"}
                   </span>
                 </div>
               ))}
@@ -203,14 +203,14 @@ export default function ThankYouPage() {
 
             <div className="flex items-center justify-between border-t border-[var(--border-warm)] pt-3 text-sm font-semibold">
               <span>Estimated Total</span>
-              <span className="font-display text-xl">
-                {formatPrice(order.total)}
+              <span>
+                {order.hasUnpricedItems ? "Confirm on Instagram" : formatPrice(order.total)}
               </span>
             </div>
 
             <div className="text-xs text-[var(--muted)] space-y-1 pt-1">
               <p>
-                Booked on {formatDateTime(order.createdAt)} · WhatsApp Contact:{" "}
+                Booked on {formatDateTime(order.createdAt)} · Phone:{" "}
                 <strong>{order.shippingAddress.phone}</strong>
               </p>
               <p>
@@ -244,14 +244,12 @@ export default function ThankYouPage() {
           </Button>
           <Button asChild variant="outline">
             <a
-              href={`https://wa.me/15550192834?text=${encodeURIComponent(
-                `Hello Beautiful Crochets! Checking on my order ${order?.orderNumber || params.orderId}.`
-              )}`}
+              href="https://instagram.com/beautifulcrochets"
               target="_blank"
               rel="noreferrer"
             >
               <MessageCircle className="h-4 w-4" />
-              Message on WhatsApp
+              Chat on Instagram
             </a>
           </Button>
           <Button asChild variant="ghost">

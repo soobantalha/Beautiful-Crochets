@@ -17,8 +17,10 @@ import {
   Plus,
   Settings,
   Star,
+  Type,
   Users,
   X,
+  HardDrive,
 } from "lucide-react";
 import {
   Area,
@@ -179,8 +181,8 @@ export default function AdminDashboardPage() {
               Beautiful Crochets Atelier
             </h1>
             <p className="text-xs text-[#FAF6F0]/75 mt-0.5">
-              Review incoming INR orders, message patrons on WhatsApp, manage
-              Cloudinary inventory & sync live with Google Sheets.
+              Manage your handmade display gallery, edit website text, monitor
+              Cloudinary/Firestore storage & confirm orders on Instagram.
             </p>
           </div>
         </div>
@@ -214,9 +216,20 @@ export default function AdminDashboardPage() {
             size="sm"
             className="border-[#E8C4A0]/40 bg-[#FAF6F0]/10 text-[#FAF6F0] hover:bg-[#FAF6F0]/20"
           >
-            <Link href="/admin/settings">
-              <Settings className="h-4 w-4" />
-              Settings
+            <Link href="/admin/content">
+              <Type className="h-4 w-4" />
+              Edit Site Text
+            </Link>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="border-[#E8C4A0]/40 bg-[#FAF6F0]/10 text-[#FAF6F0] hover:bg-[#FAF6F0]/20"
+          >
+            <Link href="/admin/storage">
+              <HardDrive className="h-4 w-4" />
+              Storage
             </Link>
           </Button>
           {data?.googleSheetUrl && (
@@ -306,7 +319,7 @@ export default function AdminDashboardPage() {
         </Link>
       </div>
 
-      {/* Live Orders In Review Queue — One-Click Accept / Decline / WhatsApp */}
+      {/* Live Orders In Review Queue — One-Click Accept / Decline / Instagram */}
       <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -314,8 +327,8 @@ export default function AdminDashboardPage() {
               Orders Awaiting Review
             </h2>
             <p className="text-xs text-[var(--muted)]">
-              Accept or decline newly booked orders, or message the customer on
-              WhatsApp right away.
+              Accept or decline newly booked orders, then connect with the
+              patron on Instagram DM.
             </p>
           </div>
           <Link
@@ -335,10 +348,6 @@ export default function AdminDashboardPage() {
         ) : (
           <div className="space-y-3">
             {data.inReviewOrders.map((ord) => {
-              const waDigits = (ord.shippingAddress?.phone || "").replace(
-                /\D/g,
-                ""
-              );
               const busy = actingOrderId === ord.id;
               return (
                 <div
@@ -354,13 +363,14 @@ export default function AdminDashboardPage() {
                         In Review
                       </Badge>
                       <span className="font-semibold text-sm">
-                        {formatPrice(ord.total)}
+                        {ord.hasUnpricedItems ? "On Request" : formatPrice(ord.total)}
                       </span>
                     </div>
                     <p className="text-xs text-[var(--muted)]">
                       <strong>{ord.shippingAddress?.fullName}</strong> ·{" "}
-                      {ord.shippingAddress?.phone} · {ord.userEmail} ·{" "}
-                      {ord.shippingAddress?.city}
+                      {ord.shippingAddress?.phone}
+                      {ord.instagramHandle ? ` · IG: ${ord.instagramHandle}` : ""} ·{" "}
+                      {ord.userEmail} · {ord.shippingAddress?.city}
                     </p>
                     <p className="text-xs text-[var(--text)]/80">
                       {ord.items.map((i) => `${i.qty}× ${i.title}`).join(", ")}
@@ -368,20 +378,20 @@ export default function AdminDashboardPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {waDigits && (
-                      <Button asChild size="sm" variant="outline">
-                        <a
-                          href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
-                            `Hello ${ord.shippingAddress?.fullName}! This is Beautiful Crochets regarding your order ${ord.orderNumber}.`
-                          )}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-                          WhatsApp
-                        </a>
-                      </Button>
-                    )}
+                    <Button asChild size="sm" variant="outline">
+                      <a
+                        href={
+                          ord.instagramHandle
+                            ? `https://instagram.com/${ord.instagramHandle.replace(/^@/, "")}`
+                            : "https://instagram.com/beautifulcrochets"
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5 text-[#C08457]" />
+                        Instagram
+                      </a>
+                    </Button>
                     <Button
                       size="sm"
                       variant="primary"

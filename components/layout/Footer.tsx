@@ -31,9 +31,8 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
               </div>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-[#FAF6F0]/75">
-              Slow-made luxury crochet pieces crafted stitch by stitch from
-              organic cottons, fine merino, and botanical-dyed yarns. Designed
-              to become modern family heirlooms.
+              {settings?.content?.footerManifesto ||
+                "Handmade crochet creations crafted slowly stitch by stitch. Browse our display gallery and connect with us on Instagram for bookings and custom orders."}
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2 text-xs uppercase tracking-widest text-[#E8C4A0]">
               {settings?.socialLinks?.instagram && (
@@ -44,16 +43,6 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
                   className="hover:text-white transition-colors"
                 >
                   Instagram
-                </a>
-              )}
-              {settings?.socialLinks?.whatsapp && (
-                <a
-                  href={settings.socialLinks.whatsapp}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-white transition-colors"
-                >
-                  WhatsApp
                 </a>
               )}
               {settings?.socialLinks?.facebook && (

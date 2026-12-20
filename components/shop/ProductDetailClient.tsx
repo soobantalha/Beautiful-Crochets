@@ -228,7 +228,9 @@ export function ProductDetailClient({
             <span className="font-display text-3xl font-semibold text-[var(--text)]">
               {formatPrice(product.price)}
             </span>
-            {product.compareAtPrice && product.compareAtPrice > product.price && (
+            {product.price != null &&
+              product.compareAtPrice != null &&
+              product.compareAtPrice > product.price && (
               <span className="text-lg text-[var(--muted)] line-through">
                 {formatPrice(product.compareAtPrice)}
               </span>
@@ -317,7 +319,7 @@ export function ProductDetailClient({
           <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border-warm)] bg-[var(--surface)] p-4 text-xs">
             <div className="flex items-center gap-2.5">
               <Truck className="h-4 w-4 shrink-0 text-[var(--primary)]" />
-              <span>Cash on Delivery & Gift Wrap</span>
+              <span>Instagram DM Concierge</span>
             </div>
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--primary)]" />
@@ -338,8 +340,8 @@ export function ProductDetailClient({
             <AccordionItem value="shipping">
               <AccordionTrigger>Packaging & Delivery</AccordionTrigger>
               <AccordionContent>
-                Dispatched within 2–3 studio days in biodegradable linen dust
-                bags with a printed care card. Free shipping above $120.
+                Dispatched carefully after personal review and confirmation on
+                Instagram DM.
               </AccordionContent>
             </AccordionItem>
           </Accordion>

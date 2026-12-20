@@ -181,18 +181,18 @@ export default function ContactPage() {
               <MessageCircle className="h-5 w-5" />
             </div>
             <h3 className="font-display text-xl font-medium">
-              WhatsApp Atelier Desk
+              Instagram Studio DM
             </h3>
             <p className="text-sm text-[var(--muted)]">
-              Quick yarn swatch photos and gift-wrap requests via WhatsApp.
+              For order chats, color choices, and custom crochet requests, message us directly on Instagram.
             </p>
             <a
-              href="https://wa.me/15550192834"
+              href={BRAND.instagramUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)] hover:underline"
             >
-              Chat on WhatsApp →
+              DM {BRAND.instagramHandle} →
             </a>
           </div>
         </div>

@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Award, ExternalLink, Heart, Leaf, Sparkles } from "lucide-react";
-import { BRAND } from "@/lib/constants";
+import { BRAND, DEFAULT_SITE_CONTENT } from "@/lib/constants";
+import { getSiteSettings } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
+
+export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: "Our Story",
@@ -11,7 +14,9 @@ export const metadata: Metadata = {
     "Discover the slow-craft heritage behind Beautiful Crochets—organic yarns, patient hand-looping, and digital craft by Sooban Talha Technologies.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const settings = await getSiteSettings();
+  const content = settings.content || DEFAULT_SITE_CONTENT;
   const timeline = [
     {
       year: "2021",
@@ -65,24 +70,19 @@ export default function AboutPage() {
       <section className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6 space-y-6">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
-            Our Heritage
+            {content.aboutLabel}
           </p>
           <h1 className="font-display text-4xl font-medium leading-tight sm:text-6xl">
-            Every Loop Tells a{" "}
+            {content.aboutTitleStart}{" "}
             <span className="font-accent italic font-normal text-[var(--primary)]">
-              Quiet Story
+              {content.aboutTitleAccent}
             </span>
           </h1>
           <p className="text-base leading-relaxed text-[var(--muted)]">
-            At Beautiful Crochets, we believe objects you hold every day—your
-            morning market tote, the throw draped over your armchair, the
-            cardigan you reach for every autumn—deserve soul, patience, and
-            tactile beauty.
+            {content.aboutParagraph1}
           </p>
           <p className="text-base leading-relaxed text-[var(--muted)]">
-            Each creation begins as raw natural yarn, chosen for weight,
-            breathability, and subtle matte luster, then transformed stitch by
-            stitch into timeless heirlooms.
+            {content.aboutParagraph2}
           </p>
           <div className="pt-2 flex flex-wrap gap-4">
             <Button asChild variant="primary" size="lg">
@@ -123,13 +123,10 @@ export default function AboutPage() {
             Meet the Atelier
           </p>
           <h2 className="font-display text-3xl font-medium sm:text-4xl">
-            Crafted Beyond the Ordinary.
+            {content.aboutAtelierHeading}
           </h2>
           <p className="text-base leading-relaxed text-[var(--muted)]">
-            Our studio brings together master crocheters who spend between 6
-            and 40 hours on each item. No two pieces are mathematically
-            identical—that gentle fingerprint of hand-tension is the signature
-            of true artisanal luxury.
+            {content.aboutAtelierText}
           </p>
           <div className="rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)] p-5">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--primary)]">

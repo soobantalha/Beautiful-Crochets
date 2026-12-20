@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Database is not configured yet. Add Firebase Admin credentials to .env.local.",
+          "Database is not configured yet. Add Firebase Admin credentials to Vercel / .env.local.",
       },
       { status: 503 }
     );
@@ -34,7 +34,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = checkoutSchema.safeParse({
       shippingAddress: body.shippingAddress,
-      paymentMethod: body.paymentMethod || "review_whatsapp",
+      instagramHandle: body.instagramHandle || "",
+      paymentMethod: body.paymentMethod || "review_instagram",
       notes: body.notes || "",
     });
 
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
     const settings = await getSiteSettings();
     const verifiedItems: OrderItem[] = [];
     let subtotal = 0;
+    let hasUnpricedItems = false;
 
     const batch = adminDb.batch();
 
@@ -81,19 +83,25 @@ export async function POST(request: Request) {
         );
       }
 
+      const unitPrice =
+        prod.price != null && prod.price > 0 ? prod.price : null;
+      if (unitPrice == null) {
+        hasUnpricedItems = true;
+      } else {
+        subtotal += unitPrice * qty;
+      }
+
       verifiedItems.push({
         productId,
         slug: prod.slug,
         title: prod.title,
-        price: prod.price,
+        price: unitPrice,
         qty,
-        image: prod.images?.[0] || "/products/sample-tote/main.svg",
+        image: prod.images?.[0] || "/logo.jpg",
       });
 
-      subtotal += prod.price * qty;
-
       batch.update(prodRef, {
-        stock: prod.stock - qty,
+        stock: Math.max(0, prod.stock - qty),
         updatedAt: new Date().toISOString(),
       });
     }
@@ -106,7 +114,11 @@ export async function POST(request: Request) {
     }
 
     const shipping =
-      subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingFee;
+      hasUnpricedItems ||
+      settings.freeShippingThreshold <= 0 ||
+      subtotal >= settings.freeShippingThreshold
+        ? 0
+        : settings.shippingFee;
     const total = subtotal + shipping;
     const now = new Date().toISOString();
     const orderNumber = generateOrderNumber();
@@ -116,10 +128,12 @@ export async function POST(request: Request) {
       orderNumber,
       userId: user.uid,
       userEmail: user.email,
+      instagramHandle: parsed.data.instagramHandle || "",
       items: verifiedItems,
       subtotal,
       shipping,
       total,
+      hasUnpricedItems,
       status: "in_review",
       paymentMethod: parsed.data.paymentMethod,
       paymentStatus: "pending",
@@ -130,7 +144,6 @@ export async function POST(request: Request) {
     };
 
     batch.set(orderRef, orderData);
-    // Keep user phone synced
     batch.set(
       adminDb.collection("users").doc(user.uid),
       {
@@ -148,7 +161,6 @@ export async function POST(request: Request) {
       .map((i) => `${i.qty}x ${i.title}`)
       .join(", ");
 
-    // Non-blocking sync to Google Sheets + Free Email Notification
     Promise.all([
       syncOrderToSheet({
         orderId: orderRef.id,
@@ -158,10 +170,10 @@ export async function POST(request: Request) {
         email: user.email,
         phone: parsed.data.shippingAddress.phone,
         itemsSummary,
-        totalDollars: Number((total / 100).toFixed(2)),
+        totalDollars: hasUnpricedItems ? 0 : Number((total / 100).toFixed(2)),
         status: "in_review",
         location: `${parsed.data.shippingAddress.city}, ${parsed.data.shippingAddress.country}`,
-        notes: parsed.data.notes || "",
+        notes: `${parsed.data.instagramHandle ? `IG: ${parsed.data.instagramHandle} | ` : ""}${parsed.data.notes || ""}`,
         updatedAt: now,
       }),
       trackSheetActivity({
@@ -178,7 +190,7 @@ export async function POST(request: Request) {
         ? sendOrderEmailViaSheet({
             to: user.email,
             subject: `Order Booked for Review — ${orderNumber} | Beautiful Crochets`,
-            message: `Dear ${parsed.data.shippingAddress.fullName},<br/><br/>Your order <strong>${orderNumber}</strong> (${itemsSummary}) has been <strong>booked for review</strong>.<br/><br/>Estimated Total: <strong>₹${(total / 100).toLocaleString("en-IN")}</strong><br/><br/>Once our studio accepts your order, we will reach out via WhatsApp (${parsed.data.shippingAddress.phone}) to finalize delivery & payment.<br/><br/>Track live status anytime: <a href="${statusUrl}">${statusUrl}</a>`,
+            message: `Dear ${parsed.data.shippingAddress.fullName},<br/><br/>Your order <strong>${orderNumber}</strong> (${itemsSummary}) has been <strong>booked for review</strong>.<br/><br/>${hasUnpricedItems ? "Price will be finalized directly in our Instagram chat." : `Estimated Total: <strong>₹${(total / 100).toLocaleString("en-IN")}</strong>`}<br/><br/>Please connect with us on Instagram (${settings.socialLinks.instagram}) and share your Order ID <strong>${orderNumber}</strong>.<br/><br/>Track live status: <a href="${statusUrl}">${statusUrl}</a>`,
           })
         : Promise.resolve(false),
       user.email

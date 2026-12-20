@@ -195,7 +195,7 @@ export default function AdminOrdersPage() {
           <thead className="border-b border-[var(--border-warm)] text-xs uppercase tracking-wider text-[var(--muted)]">
             <tr>
               <th className="p-4">Order</th>
-              <th className="p-4">Patron & WhatsApp</th>
+              <th className="p-4">Patron & Instagram</th>
               <th className="p-4">Status</th>
               <th className="p-4">Total</th>
               <th className="p-4 text-right">Controls</th>
@@ -218,10 +218,9 @@ export default function AdminOrdersPage() {
               filtered.map((ord) => {
                 const meta =
                   ORDER_STATUS_META[ord.status] || ORDER_STATUS_META.in_review;
-                const waDigits = (ord.shippingAddress?.phone || "").replace(
-                  /\D/g,
-                  ""
-                );
+                const igUrl = ord.instagramHandle
+                  ? `https://instagram.com/${ord.instagramHandle.replace(/^@/, "")}`
+                  : "https://instagram.com/beautifulcrochets";
                 return (
                   <tr key={ord.id} className="hover:bg-[var(--bg)]/40">
                     <td className="p-4">
@@ -235,14 +234,16 @@ export default function AdminOrdersPage() {
                         {ord.shippingAddress?.fullName}
                       </p>
                       <p className="text-xs text-[var(--muted)]">
-                        {ord.shippingAddress?.phone} · {ord.shippingAddress?.city}
+                        {ord.shippingAddress?.phone}
+                        {ord.instagramHandle ? ` · ${ord.instagramHandle}` : ""} ·{" "}
+                        {ord.shippingAddress?.city}
                       </p>
                     </td>
                     <td className="p-4">
                       <Badge className={meta.badgeClass}>{meta.label}</Badge>
                     </td>
                     <td className="p-4 font-semibold">
-                      {formatPrice(ord.total)}
+                      {ord.hasUnpricedItems ? "On Request" : formatPrice(ord.total)}
                     </td>
                     <td className="p-4 text-right">
                       <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
@@ -266,20 +267,12 @@ export default function AdminOrdersPage() {
                             </Button>
                           </>
                         )}
-                        {waDigits && (
-                          <Button asChild size="sm" variant="outline">
-                            <a
-                              href={`https://wa.me/${waDigits}?text=${encodeURIComponent(
-                                `Hello ${ord.shippingAddress?.fullName}! Beautiful Crochets studio reaching out about order ${ord.orderNumber}.`
-                              )}`}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-                              WA
-                            </a>
-                          </Button>
-                        )}
+                        <Button asChild size="sm" variant="outline">
+                          <a href={igUrl} target="_blank" rel="noreferrer">
+                            <MessageCircle className="h-3.5 w-3.5 text-[#C08457]" />
+                            IG
+                          </a>
+                        </Button>
                         <Button
                           size="sm"
                           variant="outline"
@@ -327,8 +320,9 @@ export default function AdminOrdersPage() {
                 {selectedOrder.shippingAddress.fullName}
               </p>
               <p className="text-xs text-[var(--muted)]">
-                WhatsApp: <strong>{selectedOrder.shippingAddress.phone}</strong>{" "}
-                · {selectedOrder.userEmail}
+                Phone: <strong>{selectedOrder.shippingAddress.phone}</strong> ·{" "}
+                {selectedOrder.userEmail}
+                {selectedOrder.instagramHandle ? ` · IG: ${selectedOrder.instagramHandle}` : ""}
               </p>
               <p className="text-xs text-[var(--muted)]">
                 {selectedOrder.shippingAddress.line1},{" "}
@@ -341,23 +335,20 @@ export default function AdminOrdersPage() {
                   Client Note: “{selectedOrder.notes}”
                 </p>
               )}
-              {selectedOrder.shippingAddress.phone && (
-                <Button asChild size="sm" variant="outline" className="mt-2">
-                  <a
-                    href={`https://wa.me/${selectedOrder.shippingAddress.phone.replace(
-                      /\D/g,
-                      ""
-                    )}?text=${encodeURIComponent(
-                      `Hello ${selectedOrder.shippingAddress.fullName}! Regarding your Beautiful Crochets order ${selectedOrder.orderNumber}:`
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-                    Message Customer on WhatsApp
-                  </a>
-                </Button>
-              )}
+              <Button asChild size="sm" variant="outline" className="mt-2">
+                <a
+                  href={
+                    selectedOrder.instagramHandle
+                      ? `https://instagram.com/${selectedOrder.instagramHandle.replace(/^@/, "")}`
+                      : "https://instagram.com/beautifulcrochets"
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 text-[#C08457]" />
+                  Open Customer Instagram
+                </a>
+              </Button>
             </div>
 
             <div className="space-y-2 text-sm">
@@ -373,13 +364,15 @@ export default function AdminOrdersPage() {
                     {item.qty} × {item.title}
                   </span>
                   <span className="font-semibold">
-                    {formatPrice(item.price * item.qty)}
+                    {item.price ? formatPrice(item.price * item.qty) : "On Request"}
                   </span>
                 </div>
               ))}
               <div className="flex justify-between pt-2 font-display text-lg font-semibold">
                 <span>Total</span>
-                <span>{formatPrice(selectedOrder.total)}</span>
+                <span>
+                  {selectedOrder.hasUnpricedItems ? "On Request" : formatPrice(selectedOrder.total)}
+                </span>
               </div>
             </div>
 

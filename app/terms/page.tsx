@@ -24,9 +24,9 @@ export default function TermsPage() {
           on {BRAND.name} books your request in <em>In Review</em> status with
           no upfront payment required on the website. Our atelier team reviews
           yarn availability and either <strong>Accepts</strong> or{" "}
-          <strong>Declines</strong> your order. Upon acceptance, payment terms
-          and courier delivery are coordinated directly with you via WhatsApp or
-          email ({BRAND.supportEmail}).
+          <strong>Declines</strong> your order. Upon acceptance, pricing,
+          payment terms, and delivery are coordinated directly with you via
+          Instagram DM or email ({BRAND.supportEmail}).
         </p>
         <p>
           <strong>Operational Records:</strong> By using this website, you

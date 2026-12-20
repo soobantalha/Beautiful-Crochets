@@ -135,8 +135,8 @@ export default function AdminSettingsPage() {
             }
             className="flex h-11 w-full rounded-2xl border border-[var(--border-warm)] bg-[var(--surface)] px-4 text-sm"
           >
-            <option value="review_whatsapp">
-              Book for Review → Admin Coordinates via WhatsApp (Default)
+            <option value="review_instagram">
+              Book for Review → Admin Coordinates via Instagram DM (Default)
             </option>
             <option value="cod">Cash on Delivery (Handled After Review)</option>
             <option value="stripe">Stripe (Requires API keys)</option>
@@ -165,29 +165,16 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="s-email">Contact Email</Label>
-            <Input
-              id="s-email"
-              type="email"
-              value={settings.contactEmail}
-              onChange={(e) =>
-                setSettings({ ...settings, contactEmail: e.target.value })
-              }
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="s-wa-num">Studio WhatsApp Number (Digits)</Label>
-            <Input
-              id="s-wa-num"
-              placeholder="e.g. 923001234567"
-              value={settings.whatsappNumber || ""}
-              onChange={(e) =>
-                setSettings({ ...settings, whatsappNumber: e.target.value })
-              }
-            />
-          </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="s-email">Contact Email</Label>
+          <Input
+            id="s-email"
+            type="email"
+            value={settings.contactEmail}
+            onChange={(e) =>
+              setSettings({ ...settings, contactEmail: e.target.value })
+            }
+          />
         </div>
 
         {/* Google Sheet quick-open URL */}
@@ -224,9 +211,9 @@ export default function AdminSettingsPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="s-ig">Instagram URL</Label>
+            <Label htmlFor="s-ig">Instagram URL (Main Contact)</Label>
             <Input
               id="s-ig"
               value={settings.socialLinks.instagram}
@@ -242,23 +229,7 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="s-wa">WhatsApp Link</Label>
-            <Input
-              id="s-wa"
-              value={settings.socialLinks.whatsapp}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  socialLinks: {
-                    ...settings.socialLinks,
-                    whatsapp: e.target.value,
-                  },
-                })
-              }
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="s-fb">Facebook URL</Label>
+            <Label htmlFor="s-fb">Facebook URL (Optional)</Label>
             <Input
               id="s-fb"
               value={settings.socialLinks.facebook}

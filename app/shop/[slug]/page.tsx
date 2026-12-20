@@ -68,15 +68,18 @@ export default async function ProductDetailPage({
       "@type": "Brand",
       name: BRAND.name,
     },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "INR",
-      price: (product.price / 100).toFixed(2),
-      availability:
-        product.stock > 0
-          ? "https://schema.org/InStock"
-          : "https://schema.org/OutOfStock",
-    },
+    offers:
+      product.price != null && product.price > 0
+        ? {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: (product.price / 100).toFixed(2),
+            availability:
+              product.stock > 0
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+          }
+        : undefined,
   };
 
   return (
