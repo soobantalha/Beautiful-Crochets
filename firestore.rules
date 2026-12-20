@@ -99,5 +99,11 @@ service cloud.firestore {
       allow create, read: if isAdmin();
       allow update, delete: if isSuperAdmin();
     }
+
+    // Live Visitors short feed: written strictly by server Admin SDK, read by admin
+    match /visitorLogs/{visitorId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
   }
 }

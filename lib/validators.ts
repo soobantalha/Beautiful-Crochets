@@ -13,13 +13,25 @@ export const shippingAddressSchema = z.object({
   postalCode: z.string().min(3, "Postal code is required"),
 });
 
+export const measurementsSchema = z
+  .object({
+    wristOrHand: z.string().max(80).optional(),
+    bustOrChest: z.string().max(80).optional(),
+    waistOrHip: z.string().max(80).optional(),
+    lengthOrHeight: z.string().max(80).optional(),
+    sleeveOrShoulder: z.string().max(80).optional(),
+    otherMeasurements: z.string().max(400).optional(),
+  })
+  .optional();
+
 export const checkoutSchema = z.object({
   shippingAddress: shippingAddressSchema,
   instagramHandle: z.string().max(80).optional(),
+  measurements: measurementsSchema,
   paymentMethod: z
     .enum(["review_instagram", "cod", "stripe", "razorpay"])
     .default("review_instagram"),
-  notes: z.string().max(500).optional(),
+  notes: z.string().max(1000).optional(),
 });
 
 export const contactSchema = z.object({

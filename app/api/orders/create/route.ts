@@ -35,6 +35,7 @@ export async function POST(request: Request) {
     const parsed = checkoutSchema.safeParse({
       shippingAddress: body.shippingAddress,
       instagramHandle: body.instagramHandle || "",
+      measurements: body.measurements || undefined,
       paymentMethod: body.paymentMethod || "review_instagram",
       notes: body.notes || "",
     });
@@ -129,6 +130,7 @@ export async function POST(request: Request) {
       userId: user.uid,
       userEmail: user.email,
       instagramHandle: parsed.data.instagramHandle || "",
+      measurements: parsed.data.measurements || undefined,
       items: verifiedItems,
       subtotal,
       shipping,
@@ -144,6 +146,23 @@ export async function POST(request: Request) {
     };
 
     batch.set(orderRef, orderData);
+    // Also surface personal order note inside Owner Inbox (/admin/messages)
+    if (parsed.data.notes && parsed.data.notes.trim().length > 0) {
+      const msgRef = adminDb.collection("messages").doc();
+      batch.set(msgRef, {
+        name: parsed.data.shippingAddress.fullName,
+        email: user.email || "—",
+        subject: `Personal Note on Order ${orderNumber}`,
+        body: `Phone: ${parsed.data.shippingAddress.phone}${
+          parsed.data.instagramHandle
+            ? ` | Instagram: ${parsed.data.instagramHandle}`
+            : ""
+        }\n\n${parsed.data.notes.trim()}`,
+        isRead: false,
+        replyBody: "",
+        createdAt: now,
+      });
+    }
     batch.set(
       adminDb.collection("users").doc(user.uid),
       {

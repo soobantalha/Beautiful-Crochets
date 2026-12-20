@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminDb, isAdminConfigured, requireAdmin } from "@/lib/firebase/admin";
 import { getSiteSettings } from "@/lib/catalog";
-import type { Order, Product } from "@/types";
+import type { Order, Product, VisitorLog } from "@/types";
 
 export async function GET(request: Request) {
   const admin = await requireAdmin(request);
@@ -26,6 +26,7 @@ export async function GET(request: Request) {
       chartData: [],
       inReviewOrders: [],
       recentOrders: [],
+      recentVisitors: [],
       lowStock: [],
       googleSheetUrl: settings.googleSheetUrl || "",
     });
@@ -38,6 +39,7 @@ export async function GET(request: Request) {
     productsSnap,
     reviewsSnap,
     customSnap,
+    visitorsSnap,
   ] = await Promise.all([
     adminDb.collection("orders").get(),
     adminDb.collection("users").get(),
@@ -45,6 +47,7 @@ export async function GET(request: Request) {
     adminDb.collection("products").get(),
     adminDb.collection("reviews").where("isApproved", "==", false).get(),
     adminDb.collection("customOrders").where("status", "==", "new").get(),
+    adminDb.collection("visitorLogs").orderBy("lastSeenAt", "desc").limit(6).get().catch(() => null),
   ]);
 
   const orders = ordersSnap.docs
@@ -94,6 +97,13 @@ export async function GET(request: Request) {
     .sort((a, b) => a.stock - b.stock)
     .slice(0, 6);
 
+  const recentVisitors = visitorsSnap
+    ? visitorsSnap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<VisitorLog, "id">),
+      }))
+    : [];
+
   return NextResponse.json({
     kpis: {
       revenue: totalRevenue,
@@ -108,6 +118,7 @@ export async function GET(request: Request) {
     chartData,
     inReviewOrders: inReviewOrders.slice(0, 8),
     recentOrders: orders.slice(0, 6),
+    recentVisitors,
     lowStock,
     googleSheetUrl: settings.googleSheetUrl || "",
   });

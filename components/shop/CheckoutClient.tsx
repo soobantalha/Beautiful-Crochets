@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import {
   Lock,
   MessageCircle,
+  Ruler,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -32,6 +33,15 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
 
   const [notes, setNotes] = useState("");
   const [instagramHandle, setInstagramHandle] = useState("");
+  const [includeMeasurements, setIncludeMeasurements] = useState(false);
+  const [measurements, setMeasurements] = useState({
+    wristOrHand: "",
+    bustOrChest: "",
+    waistOrHip: "",
+    lengthOrHeight: "",
+    sleeveOrShoulder: "",
+    otherMeasurements: "",
+  });
   const [submitting, setSubmitting] = useState(false);
 
   const defaultAddr = profile?.addresses?.[0];
@@ -159,6 +169,7 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
           items,
           shippingAddress,
           instagramHandle,
+          measurements: includeMeasurements ? measurements : undefined,
           paymentMethod: "review_instagram",
           notes,
         }),
@@ -305,26 +316,142 @@ export function CheckoutClient({ settings }: { settings: SiteSettings }) {
             </div>
           </div>
 
-          {/* Review & WhatsApp Concierge Note */}
+          {/* Optional Hand / Body / Custom Measurements */}
+          <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 sm:p-8 shadow-sm space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Ruler className="h-5 w-5 text-[var(--primary)]" />
+                <div>
+                  <h2 className="font-display text-xl font-medium">
+                    Hand & Custom Measurements
+                  </h2>
+                  <p className="text-xs text-[var(--muted)]">
+                    Optional — add hand/wrist, clothing, or custom dimensions
+                    for made-to-fit pieces.
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant={includeMeasurements ? "primary" : "outline"}
+                onClick={() => setIncludeMeasurements((v) => !v)}
+              >
+                {includeMeasurements ? "Added" : "+ Add Sizes"}
+              </Button>
+            </div>
+
+            {includeMeasurements && (
+              <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="m-hand">Wrist / Hand Measure</Label>
+                  <Input
+                    id="m-hand"
+                    placeholder="e.g. 6.5 in wrist / 7 in palm"
+                    value={measurements.wristOrHand}
+                    onChange={(e) =>
+                      setMeasurements({
+                        ...measurements,
+                        wristOrHand: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="m-bust">Bust / Chest</Label>
+                  <Input
+                    id="m-bust"
+                    placeholder="e.g. 34 in / 86 cm"
+                    value={measurements.bustOrChest}
+                    onChange={(e) =>
+                      setMeasurements({
+                        ...measurements,
+                        bustOrChest: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="m-waist">Waist / Hip</Label>
+                  <Input
+                    id="m-waist"
+                    placeholder="e.g. 28 in waist"
+                    value={measurements.waistOrHip}
+                    onChange={(e) =>
+                      setMeasurements({
+                        ...measurements,
+                        waistOrHip: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="m-len">Length / Height</Label>
+                  <Input
+                    id="m-len"
+                    placeholder="e.g. 22 in length"
+                    value={measurements.lengthOrHeight}
+                    onChange={(e) =>
+                      setMeasurements({
+                        ...measurements,
+                        lengthOrHeight: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="m-sleeve">Sleeve / Shoulder</Label>
+                  <Input
+                    id="m-sleeve"
+                    placeholder="e.g. 21 in sleeve"
+                    value={measurements.sleeveOrShoulder}
+                    onChange={(e) =>
+                      setMeasurements({
+                        ...measurements,
+                        sleeveOrShoulder: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="m-other">Other Measurements / Fit Notes</Label>
+                  <Textarea
+                    id="m-other"
+                    rows={2}
+                    placeholder="Strap length, bag width, baby head circumference, or any custom measurement..."
+                    value={measurements.otherMeasurements}
+                    onChange={(e) =>
+                      setMeasurements({
+                        ...measurements,
+                        otherMeasurements: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Direct In-App Message to Owner */}
           <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 sm:p-8 shadow-sm space-y-4">
             <h2 className="font-display text-2xl font-medium">
-              Atelier Review & Notes
+              Personal Message to the Owner
             </h2>
             <div className="rounded-2xl border border-[#C08457]/35 bg-[#C08457]/10 p-4 text-xs leading-relaxed text-[var(--text)]">
               <strong>Atelier Review & Notes</strong> Your order enters{" "}
-              <em>In Review</em> immediately. Once our studio reviews and
-              accepts your request, we coordinate pricing, payment & dispatch
-              directly with you on <strong>Instagram DM</strong>.
+              <em>In Review</em> immediately. Your personal message goes
+              directly to the owner inside the web app, and we can reach out via
+              your phone number or Instagram DM.
             </div>
 
             <div className="space-y-1.5 pt-1">
               <Label htmlFor="order-notes">
-                Gift Note, Color Preference, or Delivery Notes (Optional)
+                Write a Personal Message, Color Requests, or Gift Note
               </Label>
               <Textarea
                 id="order-notes"
-                rows={3}
-                placeholder="Include a gift note or preferred Instagram DM timing..."
+                rows={4}
+                placeholder="Tell the owner anything special about your order, preferred colors, or gifting date..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
               />

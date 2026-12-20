@@ -79,12 +79,22 @@ export interface OrderItem {
   image: string;
 }
 
+export interface OrderMeasurements {
+  wristOrHand?: string;
+  bustOrChest?: string;
+  waistOrHip?: string;
+  lengthOrHeight?: string;
+  sleeveOrShoulder?: string;
+  otherMeasurements?: string;
+}
+
 export interface Order {
   id: string;
   orderNumber: string;
   userId: string;
   userEmail?: string;
   instagramHandle?: string;
+  measurements?: OrderMeasurements;
   items: OrderItem[];
   subtotal: number; // paise
   shipping: number; // paise
@@ -214,6 +224,21 @@ export interface SiteSettings {
   };
   content?: SiteContent;
   updatedAt?: string;
+}
+
+export interface VisitorLog {
+  id: string; // visitorId or uid
+  visitorId: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  role: string;
+  lastAction: string;
+  recentPages: string[];
+  visitCount: number;
+  device?: string;
+  lastSeenAt: string;
+  createdAt: string;
 }
 
 export interface ActivityLog {

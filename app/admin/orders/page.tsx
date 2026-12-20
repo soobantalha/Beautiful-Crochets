@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Check, MessageCircle, Package, Search, X, XCircle } from "lucide-react";
+import { Check, Mail, MessageCircle, Package, Phone, Search, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/providers/AuthProvider";
 import type { Order, OrderStatus, PaymentStatus } from "@/types";
@@ -220,7 +220,7 @@ export default function AdminOrdersPage() {
                   ORDER_STATUS_META[ord.status] || ORDER_STATUS_META.in_review;
                 const igUrl = ord.instagramHandle
                   ? `https://instagram.com/${ord.instagramHandle.replace(/^@/, "")}`
-                  : "https://instagram.com/beautifulcrochets";
+                  : "https://instagram.com/beautiful_crochets";
                 return (
                   <tr key={ord.id} className="hover:bg-[var(--bg)]/40">
                     <td className="p-4">
@@ -330,25 +330,71 @@ export default function AdminOrdersPage() {
                 {selectedOrder.shippingAddress.postalCode},{" "}
                 {selectedOrder.shippingAddress.country}
               </p>
+              {selectedOrder.measurements &&
+                Object.values(selectedOrder.measurements).some(
+                  (v) => v && v.trim()
+                ) && (
+                  <div className="pt-2 border-t border-[var(--border-warm)] text-xs space-y-1">
+                    <p className="font-semibold uppercase tracking-widest text-[var(--primary)]">
+                      Custom Measurements
+                    </p>
+                    {selectedOrder.measurements.wristOrHand && (
+                      <p>Wrist / Hand: {selectedOrder.measurements.wristOrHand}</p>
+                    )}
+                    {selectedOrder.measurements.bustOrChest && (
+                      <p>Bust / Chest: {selectedOrder.measurements.bustOrChest}</p>
+                    )}
+                    {selectedOrder.measurements.waistOrHip && (
+                      <p>Waist / Hip: {selectedOrder.measurements.waistOrHip}</p>
+                    )}
+                    {selectedOrder.measurements.lengthOrHeight && (
+                      <p>Length / Height: {selectedOrder.measurements.lengthOrHeight}</p>
+                    )}
+                    {selectedOrder.measurements.sleeveOrShoulder && (
+                      <p>Sleeve / Shoulder: {selectedOrder.measurements.sleeveOrShoulder}</p>
+                    )}
+                    {selectedOrder.measurements.otherMeasurements && (
+                      <p>Other: {selectedOrder.measurements.otherMeasurements}</p>
+                    )}
+                  </div>
+                )}
               {selectedOrder.notes && (
                 <p className="pt-2 text-xs italic text-[var(--primary)]">
-                  Client Note: “{selectedOrder.notes}”
+                  Personal Message: “{selectedOrder.notes}”
                 </p>
               )}
-              <Button asChild size="sm" variant="outline" className="mt-2">
-                <a
-                  href={
-                    selectedOrder.instagramHandle
-                      ? `https://instagram.com/${selectedOrder.instagramHandle.replace(/^@/, "")}`
-                      : "https://instagram.com/beautifulcrochets"
-                  }
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <MessageCircle className="h-3.5 w-3.5 text-[#C08457]" />
-                  Open Customer Instagram
-                </a>
-              </Button>
+              <div className="flex flex-wrap gap-2 pt-2">
+                {selectedOrder.shippingAddress.phone && (
+                  <Button asChild size="sm" variant="outline">
+                    <a href={`tel:${selectedOrder.shippingAddress.phone}`}>
+                      <Phone className="h-3.5 w-3.5" />
+                      Call
+                    </a>
+                  </Button>
+                )}
+                {selectedOrder.userEmail && (
+                  <Button asChild size="sm" variant="outline">
+                    <a href={`mailto:${selectedOrder.userEmail}`}>
+                      <Mail className="h-3.5 w-3.5" />
+                      Email
+                    </a>
+                  </Button>
+                )}
+                <Button asChild size="sm" variant="outline">
+                  <a
+                    href={
+                      selectedOrder.instagramHandle
+                        ? `https://instagram.com/${selectedOrder.instagramHandle.replace(/^@/, "")}`
+                        : "https://instagram.com/beautiful_crochets"
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5 text-[#C08457]" />
+                    Instagram
+                  </a>
+                </Button>
+              </div>
             </div>
 
             <div className="space-y-2 text-sm">

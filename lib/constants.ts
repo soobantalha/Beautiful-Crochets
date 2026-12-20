@@ -9,8 +9,8 @@ export const BRAND = {
   signature: "Crafted by Sooban Talha Technologies",
   developedBy: "Developed by Sooban Talha Technologies",
   supportEmail: "crochetsbeautiful@gmail.com",
-  instagramHandle: "@beautifulcrochets",
-  instagramUrl: "https://instagram.com/beautifulcrochets",
+  instagramHandle: "@beautiful_crochets",
+  instagramUrl: "https://instagram.com/beautiful_crochets",
   location: "Artisan Studio · India & Worldwide",
 };
 
@@ -52,7 +52,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   reviewsLabel: "Collector Notes",
   reviewsHeading: "Words From Our Patrons",
   galleryLabel: "Studio Journal",
-  galleryHandle: "@beautifulcrochets",
+  galleryHandle: "@beautiful_crochets",
   newsletterLabel: "Private Updates",
   newsletterHeading: "Join Our Studio Letters",
   newsletterSubheading:
@@ -82,7 +82,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   contactEmail: "crochetsbeautiful@gmail.com",
   googleSheetUrl: "",
   socialLinks: {
-    instagram: "https://instagram.com/beautifulcrochets",
+    instagram: "https://instagram.com/beautiful_crochets",
     facebook: "",
   },
   content: DEFAULT_SITE_CONTENT,

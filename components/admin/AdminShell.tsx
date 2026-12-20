@@ -8,6 +8,7 @@ import {
   Activity,
   Command,
   ExternalLink,
+  Eye,
   FolderTree,
   HardDrive,
   KeyRound,
@@ -48,6 +49,7 @@ const ADMIN_NAV = [
   { href: "/admin/content", label: "Website Text (CMS)", icon: Type },
   { href: "/admin/storage", label: "Storage & Optimize", icon: HardDrive },
   { href: "/admin/customers", label: "Customers & Admins", icon: Users },
+  { href: "/admin/visitors", label: "Live Visitors", icon: Eye },
   { href: "/admin/settings", label: "Site Settings", icon: Settings },
 ];
 

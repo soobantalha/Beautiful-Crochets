@@ -208,6 +208,42 @@ export default function ThankYouPage() {
               </span>
             </div>
 
+            {order.measurements &&
+              Object.values(order.measurements).some((v) => v && v.trim()) && (
+                <div className="rounded-xl border border-[var(--border-warm)] bg-[var(--surface)] p-3.5 text-xs space-y-1">
+                  <p className="font-semibold uppercase tracking-widest text-[var(--primary)]">
+                    Saved Custom Measurements
+                  </p>
+                  {order.measurements.wristOrHand && (
+                    <p>Wrist / Hand: {order.measurements.wristOrHand}</p>
+                  )}
+                  {order.measurements.bustOrChest && (
+                    <p>Bust / Chest: {order.measurements.bustOrChest}</p>
+                  )}
+                  {order.measurements.waistOrHip && (
+                    <p>Waist / Hip: {order.measurements.waistOrHip}</p>
+                  )}
+                  {order.measurements.lengthOrHeight && (
+                    <p>Length / Height: {order.measurements.lengthOrHeight}</p>
+                  )}
+                  {order.measurements.sleeveOrShoulder && (
+                    <p>Sleeve / Shoulder: {order.measurements.sleeveOrShoulder}</p>
+                  )}
+                  {order.measurements.otherMeasurements && (
+                    <p>Other: {order.measurements.otherMeasurements}</p>
+                  )}
+                </div>
+              )}
+
+            {order.notes && (
+              <div className="rounded-xl border border-[var(--border-warm)] bg-[var(--surface)] p-3.5 text-xs">
+                <p className="font-semibold uppercase tracking-widest text-[var(--primary)] mb-1">
+                  Your Personal Message to Owner
+                </p>
+                <p className="italic">{order.notes}</p>
+              </div>
+            )}
+
             <div className="text-xs text-[var(--muted)] space-y-1 pt-1">
               <p>
                 Booked on {formatDateTime(order.createdAt)} · Phone:{" "}
@@ -244,7 +280,7 @@ export default function ThankYouPage() {
           </Button>
           <Button asChild variant="outline">
             <a
-              href="https://instagram.com/beautifulcrochets"
+              href="https://instagram.com/beautiful_crochets"
               target="_blank"
               rel="noreferrer"
             >

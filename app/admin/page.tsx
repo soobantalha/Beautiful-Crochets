@@ -9,11 +9,13 @@ import {
   Clock,
   DollarSign,
   ExternalLink,
+  Eye,
   FileSpreadsheet,
   Mail,
   MessageCircle,
   Package,
   Palette,
+  Phone,
   Plus,
   Star,
   Type,
@@ -31,7 +33,7 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 import { useAuth } from "@/components/providers/AuthProvider";
-import type { Order, Product } from "@/types";
+import type { Order, Product, VisitorLog } from "@/types";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { ORDER_STATUS_META } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -51,6 +53,7 @@ interface OverviewData {
   chartData: { date: string; revenue: number }[];
   inReviewOrders: Order[];
   recentOrders: Order[];
+  recentVisitors?: VisitorLog[];
   lowStock: Product[];
   googleSheetUrl: string;
 }
@@ -377,12 +380,20 @@ export default function AdminDashboardPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {ord.shippingAddress?.phone && (
+                      <Button asChild size="sm" variant="outline">
+                        <a href={`tel:${ord.shippingAddress.phone}`}>
+                          <Phone className="h-3.5 w-3.5" />
+                          Call
+                        </a>
+                      </Button>
+                    )}
                     <Button asChild size="sm" variant="outline">
                       <a
                         href={
                           ord.instagramHandle
                             ? `https://instagram.com/${ord.instagramHandle.replace(/^@/, "")}`
-                            : "https://instagram.com/beautifulcrochets"
+                            : "https://instagram.com/beautiful_crochets"
                         }
                         target="_blank"
                         rel="noreferrer"
@@ -469,6 +480,52 @@ export default function AdminDashboardPage() {
             </ResponsiveContainer>
           )}
         </div>
+      </div>
+
+      {/* Live Visitors Short Feed (Synced mirror of Google Sheets) */}
+      <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 shadow-sm">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="font-display text-xl font-medium flex items-center gap-2">
+              <Eye className="h-4 w-4 text-[var(--primary)]" />
+              Recent Visitors (Short Sheet View)
+            </h2>
+            <p className="text-xs text-[var(--muted)]">
+              Unique visitor IDs, names & latest page visited
+            </p>
+          </div>
+          <Link
+            href="/admin/visitors"
+            className="text-xs font-medium text-[var(--primary)] hover:underline"
+          >
+            All Visitors →
+          </Link>
+        </div>
+        {!data?.recentVisitors?.length ? (
+          <p className="py-6 text-center text-sm text-[var(--muted)]">
+            No live visitor entries yet.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {data.recentVisitors.map((v) => (
+              <div
+                key={v.id}
+                className="rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)]/50 p-3.5 text-xs space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold truncate">{v.name}</span>
+                  <span className="font-mono text-[10px] text-[var(--primary)]">
+                    {v.visitorId}
+                  </span>
+                </div>
+                <p className="text-[var(--muted)] truncate">{v.lastAction}</p>
+                <p className="text-[10px] text-[var(--muted)]">
+                  {v.visitCount} visits · {formatDate(v.lastSeenAt)}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Bottom 2-column: Recent Orders & Low Stock */}
