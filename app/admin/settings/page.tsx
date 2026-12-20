@@ -89,7 +89,7 @@ export default function AdminSettingsPage() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="s-ship">Standard Shipping Fee ($ USD)</Label>
+            <Label htmlFor="s-ship">Standard Shipping Fee (₹ INR)</Label>
             <Input
               id="s-ship"
               type="number"
@@ -104,7 +104,7 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="s-free">Free Shipping Threshold ($ USD)</Label>
+            <Label htmlFor="s-free">Free Shipping Threshold (₹ INR)</Label>
             <Input
               id="s-free"
               type="number"

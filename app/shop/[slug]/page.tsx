@@ -70,7 +70,7 @@ export default async function ProductDetailPage({
     },
     offers: {
       "@type": "Offer",
-      priceCurrency: "USD",
+      priceCurrency: "INR",
       price: (product.price / 100).toFixed(2),
       availability:
         product.stock > 0

@@ -74,8 +74,8 @@ export const SEED_PRODUCTS: Product[] = [
       "Hand-pieced sunburst motifs in warm caramel and cream combed cotton with reinforced shoulder straps.",
     longDescription:
       "Each Sunburst Market Tote takes over 18 hours of patient studio hook-work. Crafted from tightly twisted mercerized organic cotton so it holds its sculptural shape without stretching, this everyday carryall transitions effortlessly from morning farmers' markets to gallery afternoons.",
-    price: 9400,
-    compareAtPrice: 11500,
+    price: 249900,
+    compareAtPrice: 299900,
     stock: 9,
     sku: "BC-BAG-001",
     category: "bags-totes",
@@ -99,8 +99,8 @@ export const SEED_PRODUCTS: Product[] = [
       "Relaxed-fit button cardigan with hand-sewn walnut-toned buttons and scalloped cuff trim.",
     longDescription:
       "Designed for timeless layering across seasons, the Meadow Heirloom Cardigan pairs warm oat and caramel yarns with heritage square paneling. Finished with carved corozo nut buttons and gentle bishop sleeves for an effortless editorial drape.",
-    price: 18500,
-    compareAtPrice: 21000,
+    price: 449900,
+    compareAtPrice: 529900,
     stock: 5,
     sku: "BC-APP-002",
     category: "cardigans-apparel",
@@ -124,7 +124,7 @@ export const SEED_PRODUCTS: Product[] = [
       "Deep-pocketed dimensional waffle stitch throw spun in velvety warm sand and cream wool blend.",
     longDescription:
       "Over 1,400 yards of cloud-soft yarn go into a single Atelier Waffle Throw. Its architectural honeycomb relief traps warmth while remaining breathable year-round—a centerpiece heirloom meant to be draped across linen sofas or reading chairs.",
-    price: 22000,
+    price: 599900,
     compareAtPrice: null,
     stock: 4,
     sku: "BC-HOM-003",
@@ -149,8 +149,8 @@ export const SEED_PRODUCTS: Product[] = [
       "Seven hand-sculpted crochet roses and eucalyptus sprigs wrapped in raw French linen ribbon.",
     longDescription:
       "Flowers that never wilt. Each petal is individually crocheted around fine floral wire so you can pose every bloom, paired with delicate sage-toned eucalyptus leaves and tied in natural parchment wrap.",
-    price: 6800,
-    compareAtPrice: 7900,
+    price: 149900,
+    compareAtPrice: 189900,
     stock: 14,
     sku: "BC-FLR-004",
     category: "floral-bouquets",
@@ -174,7 +174,7 @@ export const SEED_PRODUCTS: Product[] = [
       "Heirloom embroidered plush bunny dressed in a removable caramel ribbed knit pinafore.",
     longDescription:
       "Crafted with child-safe embroidered features and hypoallergenic organic stuffing, our Cottage Bunny is made to be treasured for decades—from nursery shelf display to beloved childhood companion.",
-    price: 5600,
+    price: 129900,
     compareAtPrice: null,
     stock: 11,
     sku: "BC-AMG-005",
@@ -199,8 +199,8 @@ export const SEED_PRODUCTS: Product[] = [
       "Breathable open-weave sun hat with a softly undulating brim in toasted sand and espresso.",
     longDescription:
       "Packable, airy, and sculpted with an understated wave along the brim. The Solstice Hat folds flat into your weekend bag and springs right back into silhouette.",
-    price: 5400,
-    compareAtPrice: 6400,
+    price: 119900,
+    compareAtPrice: 149900,
     stock: 16,
     sku: "BC-ACC-006",
     category: "home-accessories",
@@ -224,7 +224,7 @@ export const SEED_PRODUCTS: Product[] = [
       "Set of four botanical-inspired lace coasters in espresso, caramel, cream, and warm blush.",
     longDescription:
       "Elevate your morning pour-over ritual with our set of four heirloom lace coasters. Tightly blocked to lie perfectly flat beneath ceramic mugs and crystal tumblers.",
-    price: 3200,
+    price: 69900,
     compareAtPrice: null,
     stock: 22,
     sku: "BC-HOM-007",
@@ -249,8 +249,8 @@ export const SEED_PRODUCTS: Product[] = [
       "Sculptural bobble-stitch clutch finished with brushed brass clasp and satin interior.",
     longDescription:
       "A tactile jewel for evening silhouettes. Hand-crocheted in dense ivory cord with our signature plush bobble texture and a hidden magnetic brass frame.",
-    price: 11200,
-    compareAtPrice: 13000,
+    price: 279900,
+    compareAtPrice: 329900,
     stock: 6,
     sku: "BC-BAG-008",
     category: "bags-totes",
@@ -274,7 +274,7 @@ export const SEED_PRODUCTS: Product[] = [
       "Featherlight pineapple-lace shawl draped in champagne-cream silk-merino yarn.",
     longDescription:
       "Delicate heirloom lacework designed for bridal evenings, garden ceremonies, and cool coastal nights. Generously proportioned to drape gracefully around the shoulders.",
-    price: 14800,
+    price: 369900,
     compareAtPrice: null,
     stock: 3,
     sku: "BC-APP-009",
@@ -299,8 +299,8 @@ export const SEED_PRODUCTS: Product[] = [
       "Ultra-gentle scalloped shell blanket in breathable organic bamboo cotton.",
     longDescription:
       "Woven to become a family keepsake passed down through generations. Silky-soft against newborn skin and packaged in a linen ribbon gift box.",
-    price: 11800,
-    compareAtPrice: 13500,
+    price: 289900,
+    compareAtPrice: 339900,
     stock: 7,
     sku: "BC-BLK-010",
     category: "blankets-throws",
@@ -324,7 +324,7 @@ export const SEED_PRODUCTS: Product[] = [
       "Five fragrant-inspired lavender stems paired with ivory daisies for tabletop ceramic vases.",
     longDescription:
       "Bring perpetual spring to bookshelves and bedside tables with finely detailed crochet florets and velvety matte stems.",
-    price: 4500,
+    price: 99900,
     compareAtPrice: null,
     stock: 19,
     sku: "BC-FLR-011",
@@ -349,8 +349,8 @@ export const SEED_PRODUCTS: Product[] = [
       "Hand-stitched caramel teddy bear with a removable linen collar and embroidered paws.",
     longDescription:
       "Every stitch on Theo is tightly worked by hand for lasting shape and heirloom charm. Finished with a stitched nose and soft caramel scarf.",
-    price: 6200,
-    compareAtPrice: 7200,
+    price: 159900,
+    compareAtPrice: 199900,
     stock: 8,
     sku: "BC-AMG-012",
     category: "amigurumi",

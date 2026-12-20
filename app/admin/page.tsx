@@ -126,7 +126,7 @@ export default function AdminDashboardPage() {
   const kpis = [
     {
       label: "Confirmed Value",
-      value: data ? formatPrice(data.kpis.revenue) : "$0",
+      value: data ? formatPrice(data.kpis.revenue) : "₹0",
       sub: `${data?.kpis.accepted ?? 0} accepted / active`,
       icon: DollarSign,
     },
@@ -153,10 +153,17 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Executive Hero Banner */}
-      <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 sm:p-8 shadow-luxury lg:flex-row lg:items-center">
-        <div className="flex items-center gap-4">
-          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#C08457]/40 bg-[#FAF6F0] shadow-sm">
+      {/* Executive Hero Banner with subtle logo ambiance */}
+      <div className="relative overflow-hidden flex flex-col justify-between gap-6 rounded-3xl border border-[#E8C4A0]/40 bg-[#211813] p-6 sm:p-8 text-[#FAF6F0] shadow-luxury lg:flex-row lg:items-center">
+        <Image
+          src="/logo.jpg"
+          alt=""
+          aria-hidden="true"
+          fill
+          className="object-cover scale-110 opacity-20 blur-xl pointer-events-none"
+        />
+        <div className="relative z-10 flex items-center gap-4">
+          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#E8C4A0]/65 bg-[#FAF6F0] shadow-lg">
             <Image
               src="/logo.jpg"
               alt="Beautiful Crochets Seal"
@@ -165,41 +172,59 @@ export default function AdminDashboardPage() {
             />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[var(--primary)]">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E8C4A0]">
               Executive Command Center
             </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-medium">
+            <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#FAF6F0]">
               Beautiful Crochets Atelier
             </h1>
-            <p className="text-xs text-[var(--muted)] mt-0.5">
-              Review incoming orders, message patrons on WhatsApp, manage
+            <p className="text-xs text-[#FAF6F0]/75 mt-0.5">
+              Review incoming INR orders, message patrons on WhatsApp, manage
               Cloudinary inventory & sync live with Google Sheets.
             </p>
           </div>
         </div>
 
         {/* Quick Control Strip */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button asChild variant="primary" size="sm">
+        <div className="relative z-10 flex flex-wrap items-center gap-2.5">
+          <Button
+            asChild
+            size="sm"
+            className="bg-gradient-to-r from-[#C08457] to-[#D9A67A] text-[#14100D] font-semibold hover:brightness-110"
+          >
             <Link href="/admin/products/new">
               <Plus className="h-4 w-4" />
               New Product
             </Link>
           </Button>
-          <Button asChild variant="outline" size="sm">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="border-[#E8C4A0]/40 bg-[#FAF6F0]/10 text-[#FAF6F0] hover:bg-[#FAF6F0]/20"
+          >
             <Link href="/admin/orders">
               <Package className="h-4 w-4" />
               Manage Orders
             </Link>
           </Button>
-          <Button asChild variant="outline" size="sm">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="border-[#E8C4A0]/40 bg-[#FAF6F0]/10 text-[#FAF6F0] hover:bg-[#FAF6F0]/20"
+          >
             <Link href="/admin/settings">
               <Settings className="h-4 w-4" />
               Settings
             </Link>
           </Button>
           {data?.googleSheetUrl && (
-            <Button asChild variant="secondary" size="sm">
+            <Button
+              asChild
+              size="sm"
+              className="bg-[#FAF6F0] text-[#2A211B] hover:bg-[#E8C4A0]"
+            >
               <a
                 href={data.googleSheetUrl}
                 target="_blank"
@@ -387,7 +412,7 @@ export default function AdminDashboardPage() {
       <div className="rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-6 shadow-sm">
         <div className="mb-6">
           <h2 className="font-display text-xl font-medium">
-            30-Day Order Value ($ USD)
+            30-Day Order Value (₹ INR)
           </h2>
           <p className="text-xs text-[var(--muted)]">
             Daily order totals excluding declined and cancelled bookings

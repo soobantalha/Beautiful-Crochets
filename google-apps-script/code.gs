@@ -172,7 +172,7 @@ function handleUpsertOrder_(ss, data) {
   }
 
   styleDataRow_(sheet, targetRow, values.length);
-  sheet.getRange(targetRow, 9).setNumberFormat("$#,##0.00");
+  sheet.getRange(targetRow, 9).setNumberFormat("₹#,##0.00");
   applyOrderStatusBadge_(sheet.getRange(targetRow, 10), values[9]);
 }
 
@@ -297,7 +297,7 @@ function ensureSummarySheet_(ss) {
     ["Orders In Review", "=COUNTIF('" + TABS.ORDERS + "'!J2:J, \"IN_REVIEW\")", TABS.ORDERS, "Awaiting admin Accept / Decline"],
     ["Accepted / Active Orders", "=COUNTIF('" + TABS.ORDERS + "'!J2:J, \"ACCEPTED\")+COUNTIF('" + TABS.ORDERS + "'!J2:J, \"PROCESSING\")+COUNTIF('" + TABS.ORDERS + "'!J2:J, \"SHIPPED\")+COUNTIF('" + TABS.ORDERS + "'!J2:J, \"DELIVERED\")", TABS.ORDERS, "Confirmed orders"],
     ["Declined Orders", "=COUNTIF('" + TABS.ORDERS + "'!J2:J, \"DECLINED\")", TABS.ORDERS, "Declined in admin review"],
-    ["Confirmed Order Value ($)", "=SUMIFS('" + TABS.ORDERS + "'!I2:I, '" + TABS.ORDERS + "'!J2:J, \"<>DECLINED\", '" + TABS.ORDERS + "'!J2:J, \"<>CANCELLED\")", TABS.ORDERS, "Excludes declined & cancelled"],
+    ["Confirmed Order Value (₹)", "=SUMIFS('" + TABS.ORDERS + "'!I2:I, '" + TABS.ORDERS + "'!J2:J, \"<>DECLINED\", '" + TABS.ORDERS + "'!J2:J, \"<>CANCELLED\")", TABS.ORDERS, "Excludes declined & cancelled"],
   ];
 
   var range = sheet.getRange(5, 2, metrics.length, 4);
@@ -310,7 +310,7 @@ function ensureSummarySheet_(ss) {
     .setBackground(BRAND_PALETTE.cream)
     .setBorder(true, true, true, true, true, true, BRAND_PALETTE.border, SpreadsheetApp.BorderStyle.SOLID);
   sheet.getRange(6, 3, metrics.length - 1, 1).setFontWeight("bold").setFontSize(12);
-  sheet.getRange(12, 3).setNumberFormat("$#,##0.00");
+  sheet.getRange(12, 3).setNumberFormat("₹#,##0.00");
 
   sheet.setColumnWidth(1, 30);
   sheet.setColumnWidth(2, 260);
@@ -357,7 +357,7 @@ function ensureOrdersSheet_(ss) {
     "Email",
     "Phone / WhatsApp",
     "Items",
-    "Total ($)",
+    "Total (₹)",
     "Status",
     "City / Country",
     "Notes / Reason",

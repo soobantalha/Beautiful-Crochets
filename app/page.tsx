@@ -12,7 +12,7 @@ import {
 } from "@/components/marketing/HomeSections";
 import { BRAND } from "@/lib/constants";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 export const metadata: Metadata = {
   title: `${BRAND.name} — ${BRAND.tagline}`,

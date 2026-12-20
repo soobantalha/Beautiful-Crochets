@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import {
   auth,
   db,
+  getRedirectResult,
   isFirebaseConfigured,
   signInWithGoogle,
 } from "@/lib/firebase/client";
@@ -36,6 +37,8 @@ interface AuthContextValue {
   user: User | null;
   profile: UserProfile | null;
   loading: boolean;
+  syncingProfile: boolean;
+  profileError: string | null;
   guestName: string;
   setGuestName: (name: string) => void;
   displayGreetingName: string;
@@ -70,6 +73,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(isFirebaseConfigured);
+  const [syncingProfile, setSyncingProfile] = useState<boolean>(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
   const [guestName, setGuestNameState] = useState<string>("");
   const [deviceId, setDeviceId] = useState<string>("");
   const [deviceTrusted, setDeviceTrusted] = useState<boolean>(false);
@@ -96,8 +101,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const syncUserOnSignIn = useCallback(
     async (firebaseUser: User): Promise<UserProfile | null> => {
+      setSyncingProfile(true);
+      setProfileError(null);
       try {
-        const token = await firebaseUser.getIdToken();
+        const token = await firebaseUser.getIdToken(true);
         const savedGuestName =
           typeof window !== "undefined"
             ? localStorage.getItem(GUEST_NAME_KEY) || ""
@@ -116,9 +123,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }),
         });
 
-        if (res.ok) {
-          const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data?.profile) {
           const syncedProfile = data.profile as UserProfile;
+          setUser(firebaseUser);
           setProfile(syncedProfile);
           setDeviceTrusted(Boolean(data.deviceTrusted));
           if (!syncedProfile.name || syncedProfile.name.trim().length < 1) {
@@ -128,11 +137,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             mergeGuestCart(data.savedCart);
           }
           return syncedProfile;
+        } else {
+          const msg =
+            data?.error ||
+            `Server sign-in sync failed (HTTP ${res.status}). Verify FIREBASE_ADMIN_* environment variables in Vercel.`;
+          setProfileError(msg);
+          toast.error(msg);
         }
       } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Could not reach sign-in verification API.";
+        setProfileError(msg);
         console.error("[Auth] onSignIn API sync error:", err);
+      } finally {
+        setSyncingProfile(false);
       }
 
+      // Fallback direct Firestore read so existing profiles still display
       if (db) {
         try {
           const snap = await getDoc(doc(db, "users", firebaseUser.uid));
@@ -159,12 +182,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    // Handle redirect sign-in results on mobile / popup-blocked browsers
+    getRedirectResult(auth)
+      .then(async (cred) => {
+        if (cred?.user) {
+          setUser(cred.user);
+          await syncUserOnSignIn(cred.user);
+        }
+      })
+      .catch((err) => {
+        console.error("[Auth] Redirect result error:", err);
+      });
+
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {
         await syncUserOnSignIn(firebaseUser);
       } else {
         setProfile(null);
+        setProfileError(null);
         setDeviceTrusted(false);
       }
       setLoading(false);
@@ -173,7 +209,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsub();
   }, [syncUserOnSignIn]);
 
-  // Track active user page visits silently for operational Google Sheet ledger
+  // Silent telemetry for active users -> Google Sheet
   useEffect(() => {
     if (!pathname) return;
     if (!user && !guestName) return;
@@ -209,15 +245,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signIn = useCallback(async () => {
     if (!isFirebaseConfigured) {
       toast.error(
-        "Firebase is not configured yet. Add your Firebase keys in .env.local to sign in."
+        "Firebase is not configured yet. Add your Firebase keys in Vercel / .env.local to sign in."
       );
       return null;
     }
     try {
       const cred = await signInWithGoogle();
       if (cred?.user) {
+        setUser(cred.user);
         const p = await syncUserOnSignIn(cred.user);
-        toast.success(`Welcome back${p?.name ? `, ${p.name}` : ""}!`);
+        if (p) {
+          toast.success(`Welcome back${p.name ? `, ${p.name}` : ""}!`);
+        }
         return p;
       }
       return null;
@@ -236,6 +275,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await firebaseSignOut(auth);
     setUser(null);
     setProfile(null);
+    setProfileError(null);
     setDeviceTrusted(false);
     toast.success("Signed out gracefully.");
   }, []);
@@ -290,6 +330,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         profile,
         loading,
+        syncingProfile,
+        profileError,
         guestName,
         setGuestName,
         displayGreetingName,

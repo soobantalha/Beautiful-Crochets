@@ -17,7 +17,7 @@ export default function ShippingReturnsPage() {
         <p>
           <strong>Studio Dispatch:</strong> Ready-to-ship items leave our
           atelier within 2–3 business days in protective cotton dust bags.
-          Orders above \$120 enjoy complimentary shipping.
+          Orders above ₹2,999 enjoy complimentary shipping.
         </p>
         <p>
           <strong>Bespoke Commissions:</strong> Made-to-order pieces require

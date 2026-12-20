@@ -34,7 +34,7 @@ export function ShopCatalog({
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [maxPriceDollars, setMaxPriceDollars] = useState<number>(300);
+  const [maxPriceInr, setMaxPriceInr] = useState<number>(15000);
   const [sortBy, setSortBy] = useState<SortOption>("featured");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [visibleCount, setVisibleCount] = useState(9);
@@ -52,7 +52,7 @@ export function ShopCatalog({
     const q = search.trim().toLowerCase();
     const list = initialProducts.filter((p) => {
       if (selectedCategory && p.category !== selectedCategory) return false;
-      if (p.price > maxPriceDollars * 100) return false;
+      if (p.price > maxPriceInr * 100) return false;
       if (
         selectedTags.length > 0 &&
         !selectedTags.every((t) => p.tags?.includes(t))
@@ -82,7 +82,7 @@ export function ShopCatalog({
     search,
     selectedCategory,
     selectedTags,
-    maxPriceDollars,
+    maxPriceInr,
     sortBy,
   ]);
 
@@ -98,7 +98,7 @@ export function ShopCatalog({
     setSearch("");
     setSelectedCategory("");
     setSelectedTags([]);
-    setMaxPriceDollars(300);
+    setMaxPriceInr(15000);
     setSortBy("featured");
   };
 
@@ -169,22 +169,22 @@ export function ShopCatalog({
             Max Price
           </h3>
           <span className="text-sm font-semibold text-[var(--primary)]">
-            Up to ${maxPriceDollars}
+            Up to ₹{maxPriceInr.toLocaleString("en-IN")}
           </span>
         </div>
         <input
           type="range"
-          min={30}
-          max={300}
-          step={10}
-          value={maxPriceDollars}
-          onChange={(e) => setMaxPriceDollars(Number(e.target.value))}
+          min={500}
+          max={15000}
+          step={250}
+          value={maxPriceInr}
+          onChange={(e) => setMaxPriceInr(Number(e.target.value))}
           aria-label="Maximum price"
           className="w-full accent-[#C08457] cursor-pointer"
         />
         <div className="flex justify-between text-[11px] text-[var(--muted)] mt-1">
-          <span>$30</span>
-          <span>$300</span>
+          <span>₹500</span>
+          <span>₹15,000</span>
         </div>
       </div>
 
@@ -217,7 +217,7 @@ export function ShopCatalog({
         </div>
       )}
 
-      {(selectedCategory || selectedTags.length > 0 || search || maxPriceDollars < 300) && (
+      {(selectedCategory || selectedTags.length > 0 || search || maxPriceInr < 15000) && (
         <Button
           type="button"
           variant="outline"

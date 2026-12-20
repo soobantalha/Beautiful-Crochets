@@ -22,7 +22,7 @@ export default function CustomOrderPage() {
   const [colors, setColors] = useState<string[]>(["Warm Cream", "Caramel"]);
   const [size, setSize] = useState("");
   const [deadline, setDeadline] = useState("");
-  const [budget, setBudget] = useState("$120 – $200");
+  const [budget, setBudget] = useState("₹2,500 – ₹5,000");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -237,7 +237,7 @@ export default function CustomOrderPage() {
               <Input
                 id="co-budget"
                 required
-                placeholder="$150"
+                placeholder="₹3,500"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
               />

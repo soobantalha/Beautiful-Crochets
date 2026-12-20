@@ -188,8 +188,15 @@ export function BestSellersCarousel({ products }: { products: Product[] }) {
 export function CustomOrdersBanner() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-3xl bg-[#2A211B] px-6 py-14 text-[#FAF6F0] sm:px-12 lg:px-16 lg:py-20 shadow-luxury">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+      <div className="relative overflow-hidden rounded-3xl border border-[#E8C4A0]/35 bg-[#211813] px-6 py-14 text-[#FAF6F0] sm:px-12 lg:px-16 lg:py-20 shadow-luxury">
+        <Image
+          src="/logo.jpg"
+          alt=""
+          aria-hidden="true"
+          fill
+          className="object-cover scale-125 opacity-18 blur-2xl pointer-events-none"
+        />
+        <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-5">
             <span className="inline-block rounded-full border border-[#E8C4A0]/35 px-4 py-1 text-xs uppercase tracking-[0.22em] text-[#E8C4A0]">
               Made Just For You
@@ -222,8 +229,8 @@ export function CustomOrdersBanner() {
           <div className="lg:col-span-5">
             <div className="relative mx-auto aspect-square max-w-xs overflow-hidden rounded-3xl border border-[#E8C4A0]/30">
               <Image
-                src="/about/maker.svg"
-                alt="Hand-dyed organic yarns at Beautiful Crochets studio"
+                src="/logo.jpg"
+                alt="Beautiful Crochets Studio Seal"
                 fill
                 className="object-cover"
               />

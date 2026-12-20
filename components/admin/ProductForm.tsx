@@ -22,7 +22,7 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
   const [title, setTitle] = useState(initialProduct?.title || "");
   const [slug, setSlug] = useState(initialProduct?.slug || "");
   const [priceDollars, setPriceDollars] = useState(
-    initialProduct ? String(initialProduct.price / 100) : "85"
+    initialProduct ? String(initialProduct.price / 100) : "1499"
   );
   const [compareDollars, setCompareDollars] = useState(
     initialProduct?.compareAtPrice
@@ -187,7 +187,7 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="space-y-1.5">
-            <Label htmlFor="p-price">Price ($ USD)</Label>
+            <Label htmlFor="p-price">Price (₹ INR)</Label>
             <Input
               id="p-price"
               type="number"
@@ -199,7 +199,7 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="p-compare">Compare At ($)</Label>
+            <Label htmlFor="p-compare">Compare At (₹)</Label>
             <Input
               id="p-compare"
               type="number"

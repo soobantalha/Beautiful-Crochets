@@ -57,11 +57,34 @@ html {
 
 body {
   background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(232, 196, 160, 0.24), transparent 36%),
+    radial-gradient(circle at 88% 18%, rgba(192, 132, 87, 0.14), transparent 38%),
+    radial-gradient(circle at 50% 92%, rgba(217, 166, 122, 0.16), transparent 42%);
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(192, 132, 87, 0.18), transparent 38%),
+    radial-gradient(circle at 85% 20%, rgba(232, 196, 160, 0.10), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(107, 78, 61, 0.22), transparent 45%);
+}
+
+/* Luxury glass panel utility */
+.glass-luxury {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-warm);
+}
+.dark .glass-luxury {
+  background: rgba(29, 23, 19, 0.78);
 }
 
 /* Subtle artisanal paper/linen grain overlay (~4% opacity) */

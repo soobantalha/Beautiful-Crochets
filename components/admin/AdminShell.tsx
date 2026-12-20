@@ -17,6 +17,7 @@ import {
   Moon,
   Package,
   Palette,
+  RefreshCw,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -46,6 +47,29 @@ const ADMIN_NAV = [
   { href: "/admin/settings", label: "Site Settings", icon: Settings },
 ];
 
+function LuxuryAuthBackdrop({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#1D1510] px-4 py-10">
+      <Image
+        src="/logo.jpg"
+        alt=""
+        aria-hidden="true"
+        fill
+        priority
+        className="object-cover scale-125 opacity-28 blur-2xl"
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 35%, rgba(232,196,160,0.22), rgba(29,21,16,0.92) 72%)",
+        }}
+      />
+      <div className="relative z-10 w-full max-w-md">{children}</div>
+    </div>
+  );
+}
+
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -53,11 +77,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     user,
     profile,
     loading,
+    syncingProfile,
+    profileError,
     isAdmin,
     isSuperAdmin,
     deviceId,
     deviceTrusted,
     markDeviceTrusted,
+    refreshProfile,
     getIdToken,
     signIn,
     signOut,
@@ -109,7 +136,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not send verification code");
+      if (!res.ok)
+        throw new Error(data.error || "Could not send verification code");
 
       if (data.trusted) {
         markDeviceTrusted();
@@ -119,11 +147,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       setOtpSent(true);
       setOtpMaskedEmail(data.emailMasked || user?.email || "");
-      toast.success(`6-digit verification code sent to ${data.emailMasked || "your email"}`);
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to send OTP"
+      toast.success(
+        `6-digit verification code sent to ${data.emailMasked || "your email"}`
       );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to send OTP");
     } finally {
       setSendingOtp(false);
     }
@@ -155,25 +183,38 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     }
   };
 
-  if (loading) {
+  if (loading || (user && syncingProfile && !profile)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)]">
-        <div className="h-12 w-48 rounded-full skeleton-warm" />
-      </div>
+      <LuxuryAuthBackdrop>
+        <div className="rounded-3xl border border-[#E8C4A0]/30 bg-[#FAF6F0]/95 dark:bg-[#1D1713]/92 p-10 text-center shadow-2xl space-y-4">
+          <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full border-2 border-[#C08457]/50 shadow-md">
+            <Image src="/logo.jpg" alt="Beautiful Crochets" fill className="object-cover" />
+          </div>
+          <p className="font-display text-xl font-medium text-[var(--text)]">
+            Verifying Atelier Access...
+          </p>
+          <div className="mx-auto h-2 w-40 rounded-full skeleton-warm" />
+        </div>
+      </LuxuryAuthBackdrop>
     );
   }
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4">
-        <div className="w-full max-w-md rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-10 text-center shadow-luxury space-y-5">
-          <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full border border-[#C08457]/40 shadow-sm">
+      <LuxuryAuthBackdrop>
+        <div className="rounded-3xl border border-[#E8C4A0]/35 bg-[#FAF6F0]/95 dark:bg-[#1D1713]/92 p-8 sm:p-10 text-center shadow-2xl backdrop-blur-xl space-y-5">
+          <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-full border-2 border-[#C08457]/60 bg-[#FAF6F0] shadow-lg">
             <Image src="/logo.jpg" alt="Beautiful Crochets" fill className="object-cover" />
           </div>
-          <h1 className="font-display text-3xl font-medium">
-            Atelier Admin Sign-In
-          </h1>
-          <p className="text-sm text-[var(--muted)]">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C08457]">
+              Beautiful Crochets
+            </p>
+            <h1 className="mt-1 font-display text-3xl font-medium text-[#2A211B] dark:text-[#FAF6F0]">
+              Atelier Admin Sign-In
+            </h1>
+          </div>
+          <p className="text-sm text-[#7A6A5C] dark:text-[#B6A79A]">
             Sign in with your authorized Google Super Admin / Admin account to
             manage Beautiful Crochets.
           </p>
@@ -182,31 +223,70 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </Button>
           <Link
             href="/"
-            className="block text-xs text-[var(--muted)] hover:text-[var(--primary)]"
+            className="block text-xs text-[#7A6A5C] hover:text-[#C08457] dark:text-[#B6A79A]"
           >
             ← Back to Storefront
           </Link>
         </div>
-      </div>
+      </LuxuryAuthBackdrop>
+    );
+  }
+
+  // If signed in to Firebase Auth but server profile sync failed (e.g. Admin SDK key format on Vercel)
+  if (!profile && profileError) {
+    return (
+      <LuxuryAuthBackdrop>
+        <div className="rounded-3xl border border-amber-300/60 bg-[#FAF6F0]/95 dark:bg-[#1D1713]/92 p-8 text-center shadow-2xl space-y-5">
+          <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full border-2 border-[#C08457]/50">
+            <Image src="/logo.jpg" alt="Logo" fill className="object-cover" />
+          </div>
+          <h1 className="font-display text-2xl font-medium text-[#2A211B] dark:text-[#FAF6F0]">
+            Account Sync Needs Attention
+          </h1>
+          <p className="text-xs text-[#7A6A5C] dark:text-[#B6A79A]">
+            You signed in as <strong>{user.email}</strong>, but the server could
+            not verify your profile:
+          </p>
+          <div className="rounded-2xl border border-rose-300 bg-rose-50/90 p-3 text-left text-xs text-rose-900 break-words">
+            {profileError}
+          </div>
+          <div className="flex flex-col gap-2">
+            <Button variant="primary" onClick={refreshProfile}>
+              <RefreshCw className="h-4 w-4" />
+              Retry Verification
+            </Button>
+            <Button variant="ghost" onClick={signOut}>
+              Sign Out
+            </Button>
+          </div>
+        </div>
+      </LuxuryAuthBackdrop>
     );
   }
 
   if (!isAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4">
-        <div className="w-full max-w-md rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-10 text-center shadow-luxury space-y-5">
+      <LuxuryAuthBackdrop>
+        <div className="rounded-3xl border border-[#E8C4A0]/35 bg-[#FAF6F0]/95 dark:bg-[#1D1713]/92 p-8 sm:p-10 text-center shadow-2xl space-y-5">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-[#B23A3A]">
             <Lock className="h-6 w-6" />
           </div>
-          <h1 className="font-display text-3xl font-medium">Access Restricted</h1>
-          <p className="text-sm text-[var(--muted)]">
+          <h1 className="font-display text-3xl font-medium text-[#2A211B] dark:text-[#FAF6F0]">
+            Access Restricted
+          </h1>
+          <p className="text-sm text-[#7A6A5C] dark:text-[#B6A79A]">
             Signed in as <strong>{user.email}</strong>. This account has role{" "}
-            <code className="rounded bg-[var(--accent)]/25 px-1.5 py-0.5 text-xs">
+            <code className="rounded bg-[#E8C4A0]/35 px-1.5 py-0.5 text-xs">
               {profile?.role || "customer"}
-            </code>{" "}
-            and does not have admin privileges.
+            </code>
+            . Make sure this email matches <code>SUPER_ADMIN_1_EMAIL</code> or{" "}
+            <code>SUPER_ADMIN_2_EMAIL</code> in Vercel.
           </p>
           <div className="flex flex-col gap-2">
+            <Button variant="outline" onClick={refreshProfile}>
+              <RefreshCw className="h-4 w-4" />
+              Re-Check Role
+            </Button>
             <Button asChild variant="primary">
               <Link href="/">Return to Boutique</Link>
             </Button>
@@ -215,27 +295,26 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </Button>
           </div>
         </div>
-      </div>
+      </LuxuryAuthBackdrop>
     );
   }
 
-  // New-Device Email OTP Security Gate for Admin / Super Admin
   if (!deviceTrusted) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4">
-        <div className="w-full max-w-md rounded-3xl border border-[var(--border-warm)] bg-[var(--surface)] p-8 sm:p-10 shadow-luxury space-y-6">
+      <LuxuryAuthBackdrop>
+        <div className="rounded-3xl border border-[#E8C4A0]/35 bg-[#FAF6F0]/95 dark:bg-[#1D1713]/92 p-8 sm:p-10 shadow-2xl backdrop-blur-xl space-y-6">
           <div className="text-center space-y-3">
-            <div className="relative mx-auto h-16 w-16 overflow-hidden rounded-full border border-[#C08457]/40">
+            <div className="relative mx-auto h-20 w-20 overflow-hidden rounded-full border-2 border-[#C08457]/55 shadow-md">
               <Image src="/logo.jpg" alt="Logo" fill className="object-cover" />
             </div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-900">
               <ShieldCheck className="h-3.5 w-3.5" />
               New Device Security Check
             </div>
-            <h1 className="font-display text-2xl font-medium">
+            <h1 className="font-display text-2xl font-medium text-[#2A211B] dark:text-[#FAF6F0]">
               Verify Your Admin Device
             </h1>
-            <p className="text-xs leading-relaxed text-[var(--muted)]">
+            <p className="text-xs leading-relaxed text-[#7A6A5C] dark:text-[#B6A79A]">
               You are signing into the Admin Atelier from a new browser or
               device as <strong>{user.email}</strong>. Confirm with a 6-digit
               Email OTP to continue.
@@ -253,9 +332,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 className="w-full"
               >
                 <KeyRound className="h-4 w-4" />
-                {sendingOtp
-                  ? "Sending Code..."
-                  : "Send 6-Digit Email OTP"}
+                {sendingOtp ? "Sending Code..." : "Send 6-Digit Email OTP"}
               </Button>
               <Button
                 type="button"
@@ -268,7 +345,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </div>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <p className="rounded-2xl border border-[var(--border-warm)] bg-[var(--bg)] p-3 text-center text-xs text-[var(--muted)]">
+              <p className="rounded-2xl border border-[#C08457]/30 bg-white/80 dark:bg-[#251E19] p-3 text-center text-xs text-[#7A6A5C] dark:text-[#B6A79A]">
                 Verification code sent to <strong>{otpMaskedEmail}</strong>.
                 Valid for 10 minutes.
               </p>
@@ -302,14 +379,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={handleSendOtp}
                   disabled={sendingOtp}
-                  className="text-[var(--primary)] hover:underline cursor-pointer"
+                  className="text-[#C08457] hover:underline cursor-pointer"
                 >
                   {sendingOtp ? "Resending..." : "Resend Code"}
                 </button>
                 <button
                   type="button"
                   onClick={signOut}
-                  className="text-[var(--muted)] hover:text-[var(--error)] cursor-pointer"
+                  className="text-[#7A6A5C] hover:text-[#B23A3A] cursor-pointer"
                 >
                   Sign Out
                 </button>
@@ -317,7 +394,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </form>
           )}
         </div>
-      </div>
+      </LuxuryAuthBackdrop>
     );
   }
 
@@ -343,7 +420,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col justify-between p-5">
       <div className="space-y-6">
         <Link href="/admin" className="flex items-center gap-3 px-2">
-          <div className="relative h-10 w-10 overflow-hidden rounded-full border border-[#C08457]/40 bg-[#FAF6F0]">
+          <div className="relative h-10 w-10 overflow-hidden rounded-full border border-[#C08457]/45 bg-[#FAF6F0]">
             <Image src="/logo.jpg" alt="Logo" fill className="object-cover" />
           </div>
           <div>
@@ -405,14 +482,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <aside className="hidden w-64 shrink-0 border-r border-[var(--border-warm)] bg-[var(--surface)] lg:block">
+      <aside className="hidden w-64 shrink-0 border-r border-[var(--border-warm)] bg-[var(--surface)]/92 backdrop-blur-xl lg:block">
         <div className="sticky top-0 h-screen overflow-y-auto">
           {SidebarContent}
         </div>
       </aside>
 
       <div className="flex flex-1 flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border-warm)] bg-[var(--surface)]/85 px-4 py-3 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--border-warm)] bg-[var(--surface)]/85 px-4 py-3 backdrop-blur-xl sm:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -457,8 +534,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         <main className="flex-1 p-4 sm:p-8">{children}</main>
 
-        {/* Admin Dashboard Footer with clickable Sooban Talha Technologies link */}
-        <footer className="border-t border-[var(--border-warm)] bg-[var(--surface)]/60 px-6 py-4 text-xs text-[var(--muted)] flex flex-col sm:flex-row items-center justify-between gap-2">
+        <footer className="border-t border-[var(--border-warm)] bg-[var(--surface)]/70 px-6 py-4 text-xs text-[var(--muted)] flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>{BRAND.name} · Executive Admin Atelier</span>
           <a
             href={BRAND.developerUrl}
@@ -474,7 +550,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/50"
+            className="fixed inset-0 bg-black/55 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 h-full w-72 bg-[var(--surface)] shadow-2xl">

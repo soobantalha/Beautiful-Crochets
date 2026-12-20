@@ -14,18 +14,18 @@ export const BRAND = {
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcementText:
-    "Orders reviewed personally by our atelier · Complimentary gift wrapping on orders over $120 ✨",
-  shippingFee: 1200, // $12.00
-  freeShippingThreshold: 12000, // $120.00
+    "Orders reviewed personally by our atelier · Complimentary gift wrapping on orders over ₹2,999 ✨",
+  shippingFee: 14900, // ₹149
+  freeShippingThreshold: 299900, // ₹2,999
   paymentMethodEnabled: "review_whatsapp",
   stripeEnabled: false,
   razorpayEnabled: false,
   contactEmail: "crochetsbeautiful@gmail.com",
-  whatsappNumber: "15550192834",
+  whatsappNumber: "919999999999",
   googleSheetUrl: "",
   socialLinks: {
     instagram: "https://instagram.com/beautifulcrochets",
-    whatsapp: "https://wa.me/15550192834",
+    whatsapp: "https://wa.me/919999999999",
     facebook: "https://facebook.com/beautifulcrochets",
   },
 };

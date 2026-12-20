@@ -5,9 +5,9 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function formatPrice(cents: number, currency = "USD"): string {
-  const amount = (cents || 0) / 100;
-  return new Intl.NumberFormat("en-US", {
+export function formatPrice(paise: number, currency = "INR"): string {
+  const amount = (paise || 0) / 100;
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency,
     minimumFractionDigits: amount % 1 === 0 ? 0 : 2,

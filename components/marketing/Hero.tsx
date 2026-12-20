@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/providers/AuthProvider";
 
@@ -12,107 +12,133 @@ export function Hero() {
   const { displayGreetingName } = useAuth();
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#2A211B] text-[#FAF6F0]">
-      <div className="absolute inset-0 -z-10">
+    <section className="relative isolate overflow-hidden bg-[#211813] text-[#FAF6F0]">
+      {/* Ambient blurred full-bleed backdrop using the real uploaded logo */}
+      <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
         <Image
-          src="/hero/hero-main.svg"
-          alt="Luxury handmade crochet stitchwork"
+          src="/logo.jpg"
+          alt=""
+          aria-hidden="true"
           fill
           priority
-          className="object-cover opacity-90"
+          className="object-cover scale-125 opacity-32 blur-2xl saturate-125"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#14100D]/85 via-[#2A211B]/65 to-transparent" />
       </div>
+      <div
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(circle at 76% 48%, rgba(232,196,160,0.34) 0%, rgba(192,132,87,0.18) 28%, rgba(33,24,19,0.92) 72%), linear-gradient(125deg, rgba(20,16,13,0.92) 0%, rgba(42,33,27,0.74) 55%, rgba(20,16,13,0.88) 100%)",
+        }}
+      />
 
-      {/* Floating decorative yarn & crochet thread SVG */}
-      <motion.svg
+      {/* Subtle golden orbital frame behind centerpiece */}
+      <motion.div
         aria-hidden="true"
-        viewBox="0 0 260 260"
-        className="pointer-events-none absolute right-10 top-12 hidden h-56 w-56 text-[#E8C4A0]/35 lg:block"
-        animate={{ y: [0, -14, 0], rotate: [0, 4, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <circle
-          cx="130"
-          cy="130"
-          r="98"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeDasharray="6 6"
-        />
-        <path
-          d="M58 148 C 58 88, 108 58, 146 68 C 188 78, 206 128, 174 166 C 142 204, 86 196, 86 150 C 86 118, 118 102, 142 114"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M36 218 L216 38"
-          stroke="#C08457"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-      </motion.svg>
+        animate={{ rotate: 360 }}
+        transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
+        className="pointer-events-none absolute -right-24 top-1/2 hidden h-[540px] w-[540px] -translate-y-1/2 rounded-full border border-[#E8C4A0]/18 lg:block"
+      />
 
-      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32 lg:px-8 lg:py-40">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="max-w-2xl space-y-7"
-        >
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#E8C4A0]/35 bg-[#FAF6F0]/10 px-4 py-1.5 text-xs font-medium tracking-widest uppercase text-[#E8C4A0] backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5" />
-            {displayGreetingName
-              ? `Welcome back, ${displayGreetingName}`
-              : "Crafted Beyond the Ordinary"}
-          </div>
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          {/* Left: Editorial Copy */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 space-y-6 text-center lg:text-left"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E8C4A0]/40 bg-[#FAF6F0]/10 px-4 py-1.5 text-[11px] font-medium tracking-[0.2em] uppercase text-[#F3D8BA] backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5 text-[#E8C4A0]" />
+              {displayGreetingName
+                ? `Welcome back, ${displayGreetingName}`
+                : "Crafted Beyond the Ordinary"}
+            </div>
 
-          <h1 className="font-display text-5xl font-medium tracking-tight leading-[1.03] text-[#FAF6F0] sm:text-6xl lg:text-7xl">
-            Heirloom Crochet,{" "}
-            <span className="font-accent italic font-normal text-[#E8C4A0]">
-              Woven Slowly
-            </span>{" "}
-            by Hand.
-          </h1>
+            <h1 className="font-display text-4xl font-medium tracking-tight leading-[1.06] text-[#FAF6F0] sm:text-6xl lg:text-7xl">
+              Luxury Crochet,{" "}
+              <span className="font-accent italic font-normal text-[#F0D1AE]">
+                Woven Slowly
+              </span>{" "}
+              by Hand.
+            </h1>
 
-          <p className="max-w-xl text-base leading-relaxed text-[#FAF6F0]/80 sm:text-lg">
-            Every tote, waffle throw, and botanical bouquet is patiently
-            hand-looped in our studio from organic cotton and fine merino—made
-            to be cherished for decades.
-          </p>
+            <p className="mx-auto lg:mx-0 max-w-xl text-sm leading-relaxed text-[#FAF6F0]/82 sm:text-lg">
+              Every heirloom tote, cardigan, blanket, and everlasting rose
+              bouquet is lovingly hand-looped from natural fibers—made to be
+              treasured across generations.
+            </p>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            <Button
-              asChild
-              size="lg"
-              className="bg-[#C08457] text-white hover:bg-[#D9A67A] hover:text-[#14100D]"
-            >
-              <Link href="/shop">
-                Shop the Collection
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="border-[#E8C4A0]/45 text-[#FAF6F0] hover:bg-[#FAF6F0]/10 hover:text-white"
-            >
-              <Link href="/custom-order">Commission Custom Piece</Link>
-            </Button>
-          </div>
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+              <Button
+                asChild
+                size="lg"
+                className="w-full sm:w-auto bg-gradient-to-r from-[#C08457] to-[#D9A67A] text-[#14100D] font-semibold hover:brightness-110 shadow-lg"
+              >
+                <Link href="/shop">
+                  Shop the Collection
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="w-full sm:w-auto border-[#E8C4A0]/45 bg-[#FAF6F0]/5 text-[#FAF6F0] backdrop-blur-sm hover:bg-[#FAF6F0]/15 hover:text-white"
+              >
+                <Link href="/custom-order">Commission Custom Piece</Link>
+              </Button>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-8 pt-6 text-xs uppercase tracking-[0.2em] text-[#E8C4A0]/80">
-            <span>100% Organic Fibers</span>
-            <span>·</span>
-            <span>Booked for Personal Review</span>
-            <span>·</span>
-            <span>WhatsApp Studio Concierge</span>
-          </div>
-        </motion.div>
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 pt-4 text-[11px] uppercase tracking-[0.18em] text-[#E8C4A0]/85">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Personal Studio Review
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MessageCircle className="h-3.5 w-3.5" />
+                WhatsApp Concierge
+              </span>
+              <span>Pricing in INR (₹)</span>
+            </div>
+          </motion.div>
+
+          {/* Right: Real Uploaded Brand Seal Showcase */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 flex justify-center"
+          >
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-5 rounded-full bg-gradient-to-tr from-[#C08457]/45 via-[#E8C4A0]/25 to-transparent blur-2xl"
+              />
+              <motion.div
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="relative h-64 w-64 sm:h-80 sm:w-80 lg:h-[360px] lg:w-[360px] overflow-hidden rounded-full border-2 border-[#E8C4A0]/65 bg-[#FAF6F0] p-1 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.65)]"
+              >
+                <div className="relative h-full w-full overflow-hidden rounded-full">
+                  <Image
+                    src="/logo.jpg"
+                    alt="Beautiful Crochets — Crafted Beyond the Ordinary"
+                    fill
+                    priority
+                    className="object-cover"
+                  />
+                </div>
+              </motion.div>
+
+              {/* Floating subtle luxury pill */}
+              <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#E8C4A0]/45 bg-[#1D1713]/85 px-5 py-2 text-[11px] font-medium tracking-[0.18em] uppercase text-[#F3D8BA] backdrop-blur-md shadow-xl">
+                Handmade Heirloom Studio
+              </div>
+            </div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

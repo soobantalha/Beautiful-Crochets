@@ -178,7 +178,7 @@ export async function POST(request: Request) {
         ? sendOrderEmailViaSheet({
             to: user.email,
             subject: `Order Booked for Review — ${orderNumber} | Beautiful Crochets`,
-            message: `Dear ${parsed.data.shippingAddress.fullName},<br/><br/>Your order <strong>${orderNumber}</strong> (${itemsSummary}) has been <strong>booked for review</strong>.<br/><br/>Estimated Total: <strong>$${(total / 100).toFixed(2)}</strong><br/><br/>Once our studio accepts your order, we will reach out via WhatsApp (${parsed.data.shippingAddress.phone}) to finalize delivery & payment.<br/><br/>Track live status anytime: <a href="${statusUrl}">${statusUrl}</a>`,
+            message: `Dear ${parsed.data.shippingAddress.fullName},<br/><br/>Your order <strong>${orderNumber}</strong> (${itemsSummary}) has been <strong>booked for review</strong>.<br/><br/>Estimated Total: <strong>₹${(total / 100).toLocaleString("en-IN")}</strong><br/><br/>Once our studio accepts your order, we will reach out via WhatsApp (${parsed.data.shippingAddress.phone}) to finalize delivery & payment.<br/><br/>Track live status anytime: <a href="${statusUrl}">${statusUrl}</a>`,
           })
         : Promise.resolve(false),
       user.email

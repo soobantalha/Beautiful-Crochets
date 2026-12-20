@@ -3,38 +3,59 @@ import { getAuth, type Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import type { UserRole } from "@/types";
 
-const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID;
-const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(
-  /\\n/g,
-  "\n"
-);
+function cleanEnv(value: string | undefined): string {
+  if (!value) return "";
+  return value.trim().replace(/^["']|["']$/g, "");
+}
+
+function normalizePrivateKey(raw: string | undefined): string {
+  const cleaned = cleanEnv(raw);
+  if (!cleaned) return "";
+  return cleaned.replace(/\\n/g, "\n");
+}
+
+const projectId = cleanEnv(process.env.FIREBASE_ADMIN_PROJECT_ID);
+const clientEmail = cleanEnv(process.env.FIREBASE_ADMIN_CLIENT_EMAIL);
+const privateKey = normalizePrivateKey(process.env.FIREBASE_ADMIN_PRIVATE_KEY);
 
 export const isAdminConfigured = Boolean(
   projectId &&
     clientEmail &&
     privateKey &&
     projectId !== "your-project-id" &&
-    !privateKey.includes("YOUR_PRIVATE_KEY_HERE")
+    !privateKey.includes("YOUR_PRIVATE_KEY_HERE") &&
+    privateKey.includes("BEGIN PRIVATE KEY")
 );
 
 let adminApp: App | null = null;
 let adminAuth: Auth | null = null;
 let adminDb: Firestore | null = null;
+let adminInitError: string | null = null;
 
 if (isAdminConfigured) {
-  adminApp = getApps().length
-    ? getApps()[0]
-    : initializeApp({
-        credential: cert({
-          projectId,
-          clientEmail,
-          privateKey,
-        }),
-      });
-  adminAuth = getAuth(adminApp);
-  adminDb = getFirestore(adminApp);
+  try {
+    adminApp = getApps().length
+      ? getApps()[0]
+      : initializeApp({
+          credential: cert({
+            projectId,
+            clientEmail,
+            privateKey,
+          }),
+        });
+    adminAuth = getAuth(adminApp);
+    adminDb = getFirestore(adminApp);
+  } catch (err) {
+    adminInitError =
+      err instanceof Error ? err.message : "Failed to initialize Firebase Admin SDK";
+    console.error("[Firebase Admin] Initialization error:", adminInitError);
+  }
+} else if (projectId || clientEmail || privateKey) {
+  adminInitError =
+    "Firebase Admin environment variables are incomplete or FIREBASE_ADMIN_PRIVATE_KEY is missing BEGIN PRIVATE KEY.";
 }
+
+export { adminInitError };
 
 export interface VerifiedRequestUser {
   uid: string;

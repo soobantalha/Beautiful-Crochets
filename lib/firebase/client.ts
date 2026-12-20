@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   signInWithPopup,
   signInWithRedirect,
@@ -9,13 +10,17 @@ import {
 } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
+function clean(value: string | undefined): string {
+  return (value || "").trim().replace(/^["']|["']$/g, "");
+}
+
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: clean(process.env.NEXT_PUBLIC_FIREBASE_API_KEY),
+  authDomain: clean(process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN),
+  projectId: clean(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID),
+  storageBucket: clean(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET),
+  messagingSenderId: clean(process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID),
+  appId: clean(process.env.NEXT_PUBLIC_FIREBASE_APP_ID),
 };
 
 export const isFirebaseConfigured = Boolean(
@@ -43,7 +48,7 @@ googleProvider.setCustomParameters({
 export async function signInWithGoogle(): Promise<UserCredential | null> {
   if (!auth) {
     throw new Error(
-      "Firebase is not configured yet. Please add your NEXT_PUBLIC_FIREBASE_* keys to .env.local."
+      "Firebase is not configured yet. Please add your NEXT_PUBLIC_FIREBASE_* keys to Vercel / .env.local."
     );
   }
 
@@ -66,4 +71,4 @@ export async function signInWithGoogle(): Promise<UserCredential | null> {
   }
 }
 
-export { app, auth, db };
+export { app, auth, db, getRedirectResult };

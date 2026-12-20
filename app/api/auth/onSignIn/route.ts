@@ -1,12 +1,21 @@
 import { NextResponse } from "next/server";
-import { adminAuth, adminDb, isAdminConfigured } from "@/lib/firebase/admin";
+import {
+  adminAuth,
+  adminDb,
+  adminInitError,
+  isAdminConfigured,
+} from "@/lib/firebase/admin";
 import { trackSheetActivity } from "@/lib/sheets";
 import type { UserProfile, UserRole } from "@/types";
 
 export async function POST(request: Request) {
   if (!isAdminConfigured || !adminAuth || !adminDb) {
     return NextResponse.json(
-      { error: "Firebase Admin SDK is not configured." },
+      {
+        error:
+          adminInitError ||
+          "Firebase Admin SDK is not configured on the server. Check FIREBASE_ADMIN_* variables in Vercel.",
+      },
       { status: 503 }
     );
   }
@@ -28,13 +37,13 @@ export async function POST(request: Request) {
     const deviceId =
       typeof body?.deviceId === "string" ? body.deviceId.trim() : "";
 
-    const email = (decoded.email || "").toLowerCase();
+    const email = (decoded.email || "").trim().toLowerCase();
     const superAdminEmails = [
       process.env.SUPER_ADMIN_1_EMAIL,
       process.env.SUPER_ADMIN_2_EMAIL,
     ]
       .filter((e): e is string => Boolean(e && e.trim()))
-      .map((e) => e.trim().toLowerCase());
+      .map((e) => e.trim().replace(/^["']|["']$/g, "").toLowerCase());
 
     const isSuperAdminEmail = Boolean(email && superAdminEmails.includes(email));
 
@@ -97,7 +106,6 @@ export async function POST(request: Request) {
       ? Boolean(deviceId && profile.trustedDevices?.includes(deviceId))
       : true;
 
-    // Non-blocking activity sync to Google Sheets
     trackSheetActivity({
       userId: profile.uid,
       name: profile.name || "Signed-in User",
@@ -111,9 +119,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ profile, deviceTrusted });
   } catch (error) {
     console.error("[/api/auth/onSignIn] Error:", error);
-    return NextResponse.json(
-      { error: "Authentication verification failed" },
-      { status: 401 }
-    );
+    const msg =
+      error instanceof Error ? error.message : "Authentication verification failed";
+    return NextResponse.json({ error: msg }, { status: 401 });
   }
 }
