@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   },
   description:
     "Crafted Beyond the Ordinary. Luxury small-batch crochet bags, heirloom blankets, cardigans, and everlasting floral bouquets by Beautiful Crochets.",
+  verification: {
+    google: "4BDDXS2yt8nxlysyoEk3UzFg4qKsxu1z49c7sbjl4Po",
+  },
   icons: {
     icon: "/logo.jpg",
     apple: "/logo.jpg",
@@ -47,6 +50,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta
+          name="google-site-verification"
+          content="4BDDXS2yt8nxlysyoEk3UzFg4qKsxu1z49c7sbjl4Po"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"

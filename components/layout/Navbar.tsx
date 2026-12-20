@@ -38,8 +38,16 @@ export function Navbar() {
 
   const items = useCartStore((s) => s.items);
   const openCart = useCartStore((s) => s.openCart);
-  const { user, profile, displayGreetingName, isAdmin, signIn, signOut } =
-    useAuth();
+  const {
+    user,
+    profile,
+    displayGreetingName,
+    visitorId,
+    isAdmin,
+    signingIn,
+    signIn,
+    signOut,
+  } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
@@ -117,9 +125,17 @@ export function Navbar() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           {mounted && displayGreetingName && (
-            <span className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)]/25 px-3 py-1 text-xs font-medium text-[var(--text)]">
+            <span
+              title={visitorId ? `Atelier ID: ${visitorId}` : undefined}
+              className="hidden lg:inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)]/25 px-3 py-1 text-xs font-medium text-[var(--text)]"
+            >
               <Sparkles className="h-3 w-3 text-[var(--primary)]" />
               Hi, {displayGreetingName.split(" ")[0]}
+              {visitorId && !user && (
+                <span className="ml-1 rounded-full bg-[var(--surface)]/80 px-1.5 py-0.5 text-[10px] font-mono text-[var(--muted)]">
+                  {visitorId}
+                </span>
+              )}
             </span>
           )}
 
@@ -214,9 +230,10 @@ export function Navbar() {
                 variant="outline"
                 size="sm"
                 onClick={signIn}
+                disabled={signingIn}
                 className="hidden sm:inline-flex h-9 rounded-full"
               >
-                Sign In
+                {signingIn ? "Signing in..." : "Sign In"}
               </Button>
             )}
           </div>
@@ -271,9 +288,10 @@ export function Navbar() {
                     type="button"
                     variant="primary"
                     className="w-full"
+                    disabled={signingIn}
                     onClick={signIn}
                   >
-                    Sign In with Google
+                    {signingIn ? "Signing in..." : "Sign In with Google"}
                   </Button>
                 </div>
               )}

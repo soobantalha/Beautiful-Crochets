@@ -11,6 +11,8 @@ export async function POST(request: Request) {
       typeof body?.whatUsed === "string" ? body.whatUsed.slice(0, 120) : "Browse";
     const guestName =
       typeof body?.guestName === "string" ? body.guestName.trim() : "";
+    const visitorId =
+      typeof body?.visitorId === "string" ? body.visitorId.trim() : "";
     const orderId =
       typeof body?.orderId === "string" ? body.orderId : undefined;
     const orderStatus =
@@ -24,11 +26,11 @@ export async function POST(request: Request) {
     }
 
     await trackSheetActivity({
-      userId: user?.uid || "guest",
+      userId: user?.uid || visitorId || "guest",
       name: user?.name || guestName || "Guest",
       email: user?.email || "—",
       phone: typeof body?.phone === "string" ? body.phone : "—",
-      role: user?.role || "guest",
+      role: user?.role || "visitor",
       whatUsed,
       orderId,
       orderStatus,

@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { getCategories, getProducts } from "@/lib/catalog";
 import { Hero } from "@/components/marketing/Hero";
 import {
+  FloatingWoolShowcase,
+  StitchDivider,
+  WoolTickerStrip,
+} from "@/components/marketing/CrochetAmbience";
+import {
   BestSellersCarousel,
   BrandStoryStrip,
   CustomOrdersBanner,
@@ -33,9 +38,13 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+      <WoolTickerStrip />
       <BrandStoryStrip />
+      <FloatingWoolShowcase />
+      <StitchDivider />
       <FeaturedCategories categories={categories} />
       <BestSellersCarousel products={bestSellers} />
+      <StitchDivider />
       <CustomOrdersBanner />
       <TestimonialsMarquee />
       <GalleryStrip />

@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { usePathname } from "next/navigation";
@@ -37,10 +38,12 @@ interface AuthContextValue {
   user: User | null;
   profile: UserProfile | null;
   loading: boolean;
+  signingIn: boolean;
   syncingProfile: boolean;
   profileError: string | null;
   guestName: string;
-  setGuestName: (name: string) => void;
+  visitorId: string;
+  setGuestIdentity: (name: string) => string;
   displayGreetingName: string;
   isAdmin: boolean;
   isSuperAdmin: boolean;
@@ -56,7 +59,17 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const GUEST_NAME_KEY = "bc_guest_name";
+const VISITOR_ID_KEY = "bc_visitor_id";
 const DEVICE_ID_KEY = "bc_device_id";
+
+function generateVisitorId(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 6; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `BC-USR-${code}`;
+}
 
 function getOrCreateDeviceId(): string {
   if (typeof window === "undefined") return "";
@@ -68,35 +81,64 @@ function getOrCreateDeviceId(): string {
   return id;
 }
 
+function getOrCreateVisitorId(): string {
+  if (typeof window === "undefined") return "";
+  let id = localStorage.getItem(VISITOR_ID_KEY);
+  if (!id) {
+    id = generateVisitorId();
+    localStorage.setItem(VISITOR_ID_KEY, id);
+  }
+  return id;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(isFirebaseConfigured);
+  const [signingIn, setSigningIn] = useState<boolean>(false);
   const [syncingProfile, setSyncingProfile] = useState<boolean>(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [guestName, setGuestNameState] = useState<string>("");
+  const [visitorId, setVisitorId] = useState<string>("");
   const [deviceId, setDeviceId] = useState<string>("");
   const [deviceTrusted, setDeviceTrusted] = useState<boolean>(false);
   const [needsNamePrompt, setNeedsNamePrompt] = useState(false);
   const [nameInput, setNameInput] = useState("");
   const [savingName, setSavingName] = useState(false);
+  const signInLockRef = useRef(false);
 
   const mergeGuestCart = useCartStore((s) => s.mergeGuestCart);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       setGuestNameState(localStorage.getItem(GUEST_NAME_KEY) || "");
+      setVisitorId(localStorage.getItem(VISITOR_ID_KEY) || "");
       setDeviceId(getOrCreateDeviceId());
     }
   }, []);
 
-  const setGuestName = useCallback((name: string) => {
+  const setGuestIdentity = useCallback((name: string): string => {
     const cleaned = name.trim();
+    const id = getOrCreateVisitorId();
     setGuestNameState(cleaned);
+    setVisitorId(id);
     if (typeof window !== "undefined") {
       localStorage.setItem(GUEST_NAME_KEY, cleaned);
+      localStorage.setItem(VISITOR_ID_KEY, id);
     }
+    // Immediately log first-time visitor + unique ID to Google Sheets
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        visitorId: id,
+        guestName: cleaned,
+        whatUsed: "First Visit — Entered Name",
+        device: getOrCreateDeviceId(),
+      }),
+    }).catch(() => {});
+    return id;
   }, []);
 
   const syncUserOnSignIn = useCallback(
@@ -109,6 +151,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           typeof window !== "undefined"
             ? localStorage.getItem(GUEST_NAME_KEY) || ""
             : "";
+        const savedVisitorId =
+          typeof window !== "undefined"
+            ? localStorage.getItem(VISITOR_ID_KEY) || ""
+            : "";
         const devId = getOrCreateDeviceId();
 
         const res = await fetch("/api/auth/onSignIn", {
@@ -119,6 +165,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           },
           body: JSON.stringify({
             fallbackName: firebaseUser.displayName || savedGuestName || "",
+            visitorId: savedVisitorId,
             deviceId: devId,
           }),
         });
@@ -140,7 +187,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } else {
           const msg =
             data?.error ||
-            `Server sign-in sync failed (HTTP ${res.status}). Verify FIREBASE_ADMIN_* environment variables in Vercel.`;
+            `Server sign-in sync failed (HTTP ${res.status}). Check FIREBASE_ADMIN_* variables in Vercel.`;
           setProfileError(msg);
           toast.error(msg);
         }
@@ -155,7 +202,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSyncingProfile(false);
       }
 
-      // Fallback direct Firestore read so existing profiles still display
       if (db) {
         try {
           const snap = await getDoc(doc(db, "users", firebaseUser.uid));
@@ -182,7 +228,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Handle redirect sign-in results on mobile / popup-blocked browsers
     getRedirectResult(auth)
       .then(async (cred) => {
         if (cred?.user) {
@@ -190,9 +235,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           await syncUserOnSignIn(cred.user);
         }
       })
-      .catch((err) => {
-        console.error("[Auth] Redirect result error:", err);
-      });
+      .catch(() => {});
 
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
@@ -226,6 +269,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
           body: JSON.stringify({
+            visitorId,
             whatUsed: `Visited ${pathname}`,
             guestName,
             phone: profile?.phone || "",
@@ -240,7 +284,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [pathname, user, guestName, profile?.phone, deviceId]);
+  }, [pathname, user, guestName, visitorId, profile?.phone, deviceId]);
 
   const signIn = useCallback(async () => {
     if (!isFirebaseConfigured) {
@@ -249,6 +293,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       );
       return null;
     }
+
+    if (signInLockRef.current) return null;
+    signInLockRef.current = true;
+    setSigningIn(true);
+
     try {
       const cred = await signInWithGoogle();
       if (cred?.user) {
@@ -261,12 +310,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return null;
     } catch (error: unknown) {
+      const code =
+        typeof error === "object" && error !== null && "code" in error
+          ? String((error as { code: string }).code)
+          : "";
       const msg =
         error instanceof Error ? error.message : "Google Sign-In failed";
-      if (!msg.includes("popup-closed-by-user")) {
+
+      // Ignore benign duplicate/user-closed popup messages
+      if (
+        code === "auth/popup-closed-by-user" ||
+        code === "auth/cancelled-popup-request"
+      ) {
+        return null;
+      }
+
+      if (code === "auth/popup-blocked") {
+        toast.error(
+          "Pop-up was blocked by your browser. Please allow pop-ups for this site and click Sign In again."
+        );
+      } else if (code === "auth/unauthorized-domain") {
+        toast.error(
+          "Add this domain to Firebase Console → Authentication → Settings → Authorized domains."
+        );
+      } else {
         toast.error(msg);
       }
       return null;
+    } finally {
+      signInLockRef.current = false;
+      setSigningIn(false);
     }
   }, [syncUserOnSignIn]);
 
@@ -309,7 +382,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         );
       }
       setProfile((prev) => (prev ? { ...prev, name: cleaned } : prev));
-      setGuestName(cleaned);
+      setGuestIdentity(cleaned);
       setNeedsNamePrompt(false);
       toast.success(`Lovely to meet you, ${cleaned}.`);
     } catch {
@@ -330,10 +403,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         profile,
         loading,
+        signingIn,
         syncingProfile,
         profileError,
         guestName,
-        setGuestName,
+        visitorId,
+        setGuestIdentity,
         displayGreetingName,
         isAdmin,
         isSuperAdmin,
@@ -348,13 +423,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      <Dialog open={needsNamePrompt} onOpenChange={setNeedsNamePrompt}>
-        <DialogContent className="max-w-md">
+      <Dialog open={needsNamePrompt} onOpenChange={() => {}}>
+        <DialogContent
+          className="max-w-md"
+          onPointerDownOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+        >
           <DialogTitle className="font-display text-2xl font-medium">
             How may we address you?
           </DialogTitle>
           <DialogDescription className="mt-2 text-sm text-[var(--muted)]">
-            Your name personalizes your atelier orders and care cards.
+            Your name is required to personalize your atelier profile and orders.
           </DialogDescription>
           <form onSubmit={handleSaveMissingName} className="mt-5 space-y-4">
             <div className="space-y-2">

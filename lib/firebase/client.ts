@@ -1,10 +1,11 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import {
+  browserLocalPersistence,
   getAuth,
   getRedirectResult,
   GoogleAuthProvider,
+  setPersistence,
   signInWithPopup,
-  signInWithRedirect,
   type Auth,
   type UserCredential,
 } from "firebase/auth";
@@ -45,6 +46,8 @@ googleProvider.setCustomParameters({
   prompt: "select_account",
 });
 
+let activePopupPromise: Promise<UserCredential | null> | null = null;
+
 export async function signInWithGoogle(): Promise<UserCredential | null> {
   if (!auth) {
     throw new Error(
@@ -52,23 +55,21 @@ export async function signInWithGoogle(): Promise<UserCredential | null> {
     );
   }
 
-  try {
-    return await signInWithPopup(auth, googleProvider);
-  } catch (error: unknown) {
-    const code =
-      typeof error === "object" && error !== null && "code" in error
-        ? String((error as { code: string }).code)
-        : "";
-
-    if (
-      code === "auth/popup-blocked" ||
-      code === "auth/operation-not-supported-in-this-environment"
-    ) {
-      await signInWithRedirect(auth, googleProvider);
-      return null;
-    }
-    throw error;
+  // Prevent duplicate concurrent popups (fixes auth/cancelled-popup-request)
+  if (activePopupPromise) {
+    return activePopupPromise;
   }
+
+  activePopupPromise = (async () => {
+    try {
+      await setPersistence(auth!, browserLocalPersistence);
+      return await signInWithPopup(auth!, googleProvider);
+    } finally {
+      activePopupPromise = null;
+    }
+  })();
+
+  return activePopupPromise;
 }
 
 export { app, auth, db, getRedirectResult };

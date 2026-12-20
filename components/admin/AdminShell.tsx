@@ -77,6 +77,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     user,
     profile,
     loading,
+    signingIn,
     syncingProfile,
     profileError,
     isAdmin,
@@ -218,8 +219,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             Sign in with your authorized Google Super Admin / Admin account to
             manage Beautiful Crochets.
           </p>
-          <Button variant="primary" size="lg" onClick={signIn} className="w-full">
-            Sign In with Google
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={signIn}
+            disabled={signingIn}
+            className="w-full"
+          >
+            {signingIn ? "Signing in with Google..." : "Sign In with Google"}
           </Button>
           <Link
             href="/"
